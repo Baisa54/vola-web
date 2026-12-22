@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VOLÁ / ADMA — Escuela Argentina de Paramotor</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231a1a1a'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='sans-serif' font-size='13' font-weight='bold' fill='%23ffffff'%3EV/A%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Barra superior de vista por rol y mapa del sitio -->
+  <div class="proto-bar" role="region" aria-label="Vista por rol">
+    <div class="proto-bar__inner container">
+      <div class="proto-bar__controls">
+        <span class="proto-bar__role-label">Vista por rol:</span>
+        <div class="role-switcher" role="group" aria-label="Cambiar vista por rol">
+          <button type="button" class="role-btn" data-role="visitor">Visitante</button>
+          <button type="button" class="role-btn" data-role="socio">Alumno / Socio</button>
+          <button type="button" class="role-btn" data-role="instructor">Instructor</button>
+          <button type="button" class="role-btn" data-role="admin">Administrador</button>
+        </div>
+        <a href="#/mapa" class="proto-map-btn" id="proto-map-link">Mapa del sitio</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Encabezado principal fijo -->
+  <header class="site-header" id="site-header">
+    <div class="site-header__inner container">
+      <a href="#/inicio" class="brand" aria-label="Inicio VOLÁ / ADMA">
+        <span class="brand__mark" aria-hidden="true">V/A</span>
+        <span class="brand__text">
+          <strong>VOL&Aacute; / ADMA</strong>
+          <small>Escuela de Paramotor &amp; Sub-Comisi&oacute;n</small>
+        </span>
+      </a>
+
+      <button
+        type="button"
+        class="nav-toggle"
+        id="nav-toggle"
+        aria-expanded="false"
+        aria-controls="site-nav"
+        aria-label="Abrir men&uacute; de navegaci&oacute;n"
+      >
+        <span class="nav-toggle__line"></span>
+        <span class="nav-toggle__line"></span>
+        <span class="nav-toggle__line"></span>
+      </button>
+
+      <nav class="site-nav" id="site-nav" aria-label="Navegaci&oacute;n principal">
+        <ul class="nav-list" id="nav-list-public">
+          <li><a href="#/inicio" class="nav-link" data-nav="inicio">Inicio</a></li>
+
+          <li class="nav-item--has-menu">
+            <button type="button" class="nav-link nav-dropdown-toggle" data-nav="vuelos" aria-expanded="false">
+              Vuelos y Cursos <span class="caret" aria-hidden="true">&#9662;</span>
+            </button>
+            <ul class="nav-dropdown">
+              <li><a href="#/vuelos/bautismo">Vuelos bautismo</a></li>
+              <li><a href="#/vuelos/cursos">Curso de piloto (inicial / adaptaci&oacute;n)</a></li>
+              <li><a href="#/vuelos/asociarse">C&oacute;mo asociarse</a></li>
+            </ul>
+          </li>
+
+          <li><a href="#/clima" class="nav-link" data-nav="clima">Clima</a></li>
+          <li><a href="#/contacto" class="nav-link" data-nav="contacto">FAQ y Contacto</a></li>
+          <li id="nav-tienda-item"><a href="#/tienda" class="nav-link" data-nav="tienda">Tienda</a></li>
+        </ul>
+
+        <div class="nav-auth" id="nav-auth"></div>
+      </nav>
+    </div>
+
+    <!-- Franja de navegación privada según rol activo -->
+    <div class="private-nav-strip" id="private-nav-strip" hidden>
+      <div class="container private-nav-strip__inner" id="private-nav-links"></div>
+    </div>
+  </header>
+
+  <!-- Contenido principal renderizado por app.js -->
+  <main class="site-main" id="app" tabindex="-1">
+    <noscript>
+      <div class="container panel">
+        <h1>JavaScript requerido</h1>
+        <p>Activ&aacute; JavaScript para navegar por el sitio.</p>
+      </div>
+    </noscript>
+  </main>
+
+  <!-- Pie de página persistente en todo el sitio -->
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <!-- Notificaciones toast -->
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
