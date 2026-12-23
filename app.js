@@ -13,13 +13,21 @@
       userEmail: "",
       rank: 0
     },
+    usuario: {
+      key: "usuario",
+      label: "Usuario",
+      shortLabel: "Usuario",
+      userName: "Camila Ruiz",
+      userEmail: "camila.ruiz@correo.com",
+      rank: 1
+    },
     socio: {
       key: "socio",
       label: "Alumno / Socio",
       shortLabel: "Socio",
       userName: "Lucas Fernández",
       userEmail: "lucas.fernandez@correo.com",
-      rank: 1
+      rank: 2
     },
     instructor: {
       key: "instructor",
@@ -27,7 +35,7 @@
       shortLabel: "Instructor",
       userName: "Martín Gómez",
       userEmail: "martin.gomez@correo.com",
-      rank: 2
+      rank: 3
     },
     admin: {
       key: "admin",
@@ -35,18 +43,22 @@
       shortLabel: "Admin",
       userName: "Pely",
       userEmail: "admin@vola-adma.com.ar",
-      rank: 3
+      rank: 4
     }
   };
 
   const state = {
     role: "visitor",
+    loggedInUser: null,
     autoSwitchFromMap: true,
     showStore: true,
     activeContentId: null,
     openFaqIndex: 0,
+    newsOffset: 0,
     manualFilter: { query: "", category: "all" },
     userFilter: { query: "", role: "all", status: "all" },
+    userInquiryFilter: { query: "", status: "all" },
+    activeReplyInquiryId: null,
     siteParams: {
       predio: "Predio Sub-Comisión Paramotor & Paratrike A.D.M.A.",
       ciudad: "Provincia de Buenos Aires, Argentina",
@@ -56,12 +68,10 @@
       youtube: "youtube.com/@vola-adma",
       footerNote: "Escuela Argentina de Paramotor VOLÁ · Sub-Comisión Paramotor & Paratrike A.D.M.A."
     },
-    fieldStatus: {
-      status: "HABILITADO", // HABILITADO | PRECAUCION | SUSPENDIDO
-      windNote: "Viento SSE 10–14 km/h, ráfagas leves hasta 18 km/h.",
-      message: "Campo en condiciones normales para vuelos bautismo y práctica de alumnos con supervisión.",
-      updatedAt: "22/12/2026 08:15 hs",
-      updatedBy: "Martín Gómez (Instructor)"
+    fieldOpen: {
+      isOpen: true,
+      note: "Predio disponible para actividad.",
+      updatedAt: "22/12/2026 08:15 hs"
     },
     forecast: [
       { day: "Hoy · Mar 22", wind: "12 km/h SSE", gusts: "18 km/h", sky: "Algo nublado", temp: "24 °C", apt: "Apto" },
@@ -87,20 +97,19 @@
         date: "21/11/2026",
         title: "Actualización del protocolo de uso del cajón de vuelo",
         summary: "Ya está disponible en el sector privado la versión revisada del circuito de tránsito y prioridades de despegue."
+      },
+      {
+        id: 4,
+        date: "12/11/2026",
+        title: "Jornada de chequeo de equipos y mangas de viento",
+        summary: "Este domingo revisamos mangas de viento, señalización de pista y recomendaciones pre-vuelo junto a los socios."
+      },
+      {
+        id: 5,
+        date: "02/11/2026",
+        title: "Inscripciones abiertas para el Curso Inicial de verano",
+        summary: "Sumamos cupos para aspirantes sin experiencia previa con equipo de escuela durante las primeras prácticas."
       }
-    ],
-    galleryPhotos: [
-      { id: 1, caption: "Despegue matinal en formación — Predio ADMA", date: "18/12/2026" },
-      { id: 2, caption: "Práctica de inflado en tierra — Curso Inicial", date: "12/12/2026" },
-      { id: 3, caption: "Vuelo bautismo al atardecer", date: "02/12/2026" },
-      { id: 4, caption: "Revisión pre-vuelo de motor y vela", date: "24/11/2026" },
-      { id: 5, caption: "Vista aérea del cajón de vuelo", date: "10/11/2026" },
-      { id: 6, caption: "Entrega de certificados de adaptación", date: "28/10/2026" }
-    ],
-    galleryVideos: [
-      { id: 1, title: "Cómo es tu primer vuelo bautismo en paramotor", duration: "03:42", youtubeId: "youtu.be/ejemplo-01" },
-      { id: 2, title: "Resumen encuentro de primavera VOLÁ / ADMA", duration: "05:18", youtubeId: "youtu.be/ejemplo-02" },
-      { id: 3, title: "Recorrido del predio y zonas de seguridad", duration: "02:55", youtubeId: "youtu.be/ejemplo-03" }
     ],
     faqs: [
       {
@@ -120,8 +129,8 @@
         a: "La web nunca pide ni guarda datos de tarjetas. Todo se coordina por WhatsApp / transferencia o mediante un link externo oficial de Mercado Pago."
       },
       {
-        q: "¿Cómo consigo usuario para entrar al Sector Socios y Alumnos?",
-        a: "El registro no está abierto al público. Una vez asociado o inscripto en el curso, Administración habilita tu cuenta personal y te envía el acceso."
+        q: "¿Cómo consigo acceso al Sector Socios y Alumnos?",
+        a: "Podés registrarte desde «Registrarse» para crear tu cuenta con rol Usuario. Una vez asociado o inscripto en el curso, Administración cambia tu rol a Alumno / Socio para habilitar el material interno."
       }
     ],
     products: [
@@ -171,12 +180,13 @@
       { id: 1, name: "Pely", email: "admin@vola-adma.com.ar", role: "admin", status: "Activo", joined: "01/03/2024" },
       { id: 2, name: "Martín Gómez", email: "martin.gomez@correo.com", role: "instructor", status: "Activo", joined: "15/04/2024" },
       { id: 3, name: "Lucas Fernández", email: "lucas.fernandez@correo.com", role: "socio", status: "Activo", joined: "20/08/2025" },
-      { id: 4, name: "Sofía Morales", email: "sofia.morales@correo.com", role: "socio", status: "Pendiente", joined: "19/12/2026" },
+      { id: 4, name: "Sofía Morales", email: "sofia.morales@correo.com", role: "usuario", status: "Pendiente", joined: "19/12/2026" },
       { id: 5, name: "Diego Herrera", email: "diego.herrera@correo.com", role: "socio", status: "Activo", joined: "09/01/2025" },
-      { id: 6, name: "Raúl Paredes", email: "raul.paredes@correo.com", role: "socio", status: "Suspendido", joined: "12/06/2023" }
+      { id: 6, name: "Camila Ruiz", email: "camila.ruiz@correo.com", role: "usuario", status: "Activo", joined: "21/12/2026" },
+      { id: 7, name: "Raúl Paredes", email: "raul.paredes@correo.com", role: "socio", status: "Suspendido", joined: "12/06/2023" }
     ],
     contentBlocks: [
-      { id: "inicio", section: "Inicio", title: "Presentación, quiénes somos, ubicación, novedades y galería", updated: "22/12/2026", status: "Publicado", body: "Página principal unificada con historia, autoridades, instructores, ubicación del predio, novedades, fotos y videos." },
+      { id: "inicio", section: "Inicio", title: "Cartelera de novedades, presentación, quiénes somos y ubicación", updated: "22/12/2026", status: "Publicado", body: "Página principal unificada con cartelera de novedades arriba, historia, autoridades, instructores y ubicación del predio." },
       { id: "cursos", section: "Vuelos y Cursos", title: "Requisitos y temarios de piloto", updated: "05/12/2026", status: "Publicado", body: "Detalle de vuelos bautismo, curso inicial, adaptación y pasos para asociarse." },
       { id: "faq", section: "FAQ y Contacto", title: "Preguntas frecuentes", updated: "01/12/2026", status: "Publicado", body: "Respuestas sobre edad, peso, indumentaria, reprogramación y pagos externos." },
       { id: "tienda", section: "Tienda", title: "Catálogo opcional de equipamiento", updated: "15/11/2026", status: "Opcional", body: "Muestra productos sin carrito ni tarjeta; deriva a WhatsApp o link externo." }
@@ -186,7 +196,7 @@
         id: 1,
         date: "21/12/2026 17:40",
         name: "Camila Ruiz",
-        contact: "camila.r@ejemplo.ar / 11-5555-0102",
+        contact: "camila.r@correo.com / 11-5555-0102",
         subject: "Vuelo bautismo",
         message: "Hola, quería consultar disponibilidad para un vuelo bautismo el primer finde de enero.",
         status: "Pendiente"
@@ -199,6 +209,44 @@
         subject: "Curso de piloto inicial",
         message: "Tengo 28 años y quisiera saber duración del curso y si incluyen el equipo durante la práctica.",
         status: "Respondida"
+      }
+    ],
+    userInquiries: [
+      {
+        id: 101,
+        date: "22/12/2026 09:30 hs",
+        userName: "Camila Ruiz",
+        userEmail: "camila.ruiz@correo.com",
+        userRole: "usuario",
+        subject: "Solicitud de rol Alumno / Socio",
+        message: "Hola, ya me registré y me gustaría iniciar el alta como alumna para acceder a los manuales.",
+        status: "Pendiente",
+        reply: "",
+        repliedAt: ""
+      },
+      {
+        id: 102,
+        date: "20/12/2026 18:45 hs",
+        userName: "Camila Ruiz",
+        userEmail: "camila.ruiz@correo.com",
+        userRole: "usuario",
+        subject: "Curso de piloto inicial",
+        message: "¿Qué días suelen dictar las charlas informativas en el predio?",
+        status: "Respondida",
+        reply: "Hola Camila, los sábados a las 9:00 hs hacemos charlas informativas en el predio. Te esperamos.",
+        repliedAt: "21/12/2026 15:10 hs"
+      },
+      {
+        id: 103,
+        date: "21/12/2026 12:15 hs",
+        userName: "Lucas Fernández",
+        userEmail: "lucas.fernandez@correo.com",
+        userRole: "socio",
+        subject: "Cuotas / Administración",
+        message: "Quería confirmar si se registró la transferencia de la cuota de diciembre.",
+        status: "Pendiente",
+        reply: "",
+        repliedAt: ""
       }
     ],
     metrics: {
@@ -223,6 +271,10 @@
       { route: "#/vuelos/cursos", label: "Curso de piloto (inicial / adaptación)" },
       { route: "#/vuelos/asociarse", label: "Cómo asociarse" }
     ],
+    usuario: [
+      { route: "#/cuenta", label: "Mi cuenta" },
+      { route: "#/cuenta/consultas", label: "Mis consultas" }
+    ],
     socios: [
       { route: "#/socios/comunicados", label: "Comunicados internos" },
       { route: "#/socios/manuales", label: "Manuales e instructivos" },
@@ -230,7 +282,7 @@
       { route: "#/socios/cuenta", label: "Mi cuenta" }
     ],
     instructor: [
-      { route: "#/instructor/novedades", label: "Cargar novedades y galería" },
+      { route: "#/instructor/novedades", label: "Cargar novedades" },
       { route: "#/instructor/clima", label: "Actualizar clima y campo" },
       { route: "#/instructor/manuales", label: "Subir manuales y avisos" }
     ],
@@ -238,6 +290,7 @@
       { route: "#/admin/usuarios", label: "Usuarios y roles" },
       { route: "#/admin/contenido", label: "Gestión de contenido" },
       { route: "#/admin/consultas", label: "Consultas recibidas" },
+      { route: "#/admin/consultas-usuarios", label: "Consultas de usuarios" },
       { route: "#/admin/metricas", label: "Métricas y uso del hosting" },
       { route: "#/admin/parametros", label: "Parámetros generales" }
     ]
@@ -261,6 +314,9 @@
   }
 
   function roleBadge(level) {
+    if (level === "usuario") {
+      return '<span class="badge badge--usuario">Usuario</span>';
+    }
     if (level === "socio") {
       return '<span class="badge badge--socio">Socios y Alumnos</span>';
     }
@@ -271,6 +327,14 @@
       return '<span class="badge badge--admin">Administraci&oacute;n</span>';
     }
     return '<span class="badge badge--public">Acceso p&uacute;blico</span>';
+  }
+
+  function getActiveUser() {
+    if (state.loggedInUser && state.loggedInUser.role === state.role) {
+      return { name: state.loggedInUser.name, email: state.loggedInUser.email };
+    }
+    const meta = ROLE_META[state.role] || ROLE_META.visitor;
+    return { name: meta.userName, email: meta.userEmail };
   }
 
   function roleDisplayName(roleKey) {
@@ -318,13 +382,14 @@
     }).join(" ");
 
     const levelClass = opts.level && opts.level !== "public" ? " page-header--" + opts.level : "";
+    const badgeHtml = opts.level && opts.level !== "public" ? roleBadge(opts.level) : "";
     const subnavHtml = opts.subnavKey ? renderSubnav(opts.subnavKey, opts.route) : "";
 
     return (
       '<section class="page-header' + levelClass + '">' +
         '<div class="page-header__top">' +
           '<nav class="breadcrumbs" aria-label="Ruta de navegación">' + crumbHtml + "</nav>" +
-          roleBadge(opts.level || "public") +
+          badgeHtml +
         "</div>" +
         "<h1>" + escapeHtml(opts.title) + "</h1>" +
         (opts.desc ? '<p class="page-header__desc">' + escapeHtml(opts.desc) + "</p>" : "") +
@@ -345,21 +410,47 @@
     );
   }
 
+  function renderFieldOpenWidget() {
+    const fo = state.fieldOpen;
+    const isAdmin = roleHasAccess("admin");
+    return (
+      '<div class="field-open-wrap">' +
+        '<aside class="field-open-card' + (fo.isOpen ? "" : " field-open-card--closed") + '" aria-label="Estado del campo">' +
+          '<div class="field-open-card__top">' +
+            '<span class="small"><strong>Estado del campo</strong></span>' +
+            '<span class="field-open-pill ' + (fo.isOpen ? "field-open-pill--open" : "field-open-pill--closed") + '">' +
+              (fo.isOpen ? "ABIERTO" : "CERRADO") +
+            "</span>" +
+          "</div>" +
+          (fo.note ? '<p class="xs muted" style="margin:0;">' + escapeHtml(fo.note) + "</p>" : "") +
+          '<div class="xs mono muted">Actualizado: ' + escapeHtml(fo.updatedAt) + "</div>" +
+          (isAdmin
+            ? '<div class="field-open-card__admin">' +
+                '<button type="button" class="btn btn--sm" data-toggle-field-open>' +
+                  (fo.isOpen ? "Cerrar campo" : "Abrir campo") +
+                "</button>" +
+                '<a href="#/admin/parametros" class="xs muted">Editar en Administraci&oacute;n</a>' +
+              "</div>"
+            : ""
+          ) +
+        "</aside>" +
+      "</div>"
+    );
+  }
+
   function renderFieldStatusBanner(includeLink) {
-    const fs = state.fieldStatus;
-    const mod = fs.status === "SUSPENDIDO"
-      ? "status-banner--suspendido"
-      : (fs.status === "PRECAUCION" ? "status-banner--precaucion" : "status-banner--habilitado");
-    const statusText = fs.status === "PRECAUCION" ? "PRECAUCIÓN" : fs.status;
+    const fo = state.fieldOpen;
+    const mod = fo.isOpen ? "status-banner--habilitado" : "status-banner--suspendido";
+    const statusText = fo.isOpen ? "ABIERTO" : "CERRADO";
 
     return (
       '<div class="status-banner ' + mod + '">' +
         '<div>' +
-          '<span class="status-banner__pill">CAMPO: ' + escapeHtml(statusText) + "</span> " +
-          '<strong>' + escapeHtml(fs.windNote) + "</strong>" +
-          '<div class="small muted">' + escapeHtml(fs.message) + " · Actualizado: " + escapeHtml(fs.updatedAt) + " (" + escapeHtml(fs.updatedBy) + ")</div>" +
+          '<span class="status-banner__pill">CAMPO: ' + statusText + "</span>" +
+          (fo.note ? '<div class="small muted" style="margin-top:0.35rem;">' + escapeHtml(fo.note) + "</div>" : "") +
+          '<div class="xs mono muted" style="margin-top:0.2rem;">Actualizado: ' + escapeHtml(fo.updatedAt) + "</div>" +
         "</div>" +
-        (includeLink ? '<a class="btn btn--sm" href="#/clima">Ver clima completo</a>' : "") +
+        (includeLink ? '<a class="btn btn--sm" href="#/clima">Ver clima</a>' : "") +
       "</div>"
     );
   }
@@ -383,10 +474,10 @@
             '</svg>' +
           '</div>' +
           '<h2>Acceso restringido</h2>' +
-          '<p class="muted">Esta p&aacute;gina requiere acceso de <strong>' + escapeHtml(meta.label) + '</strong>. Actualmente est&aacute;s viendo como <strong>' + escapeHtml(ROLE_META[state.role].label) + "</strong>.</p>" +
+          '<p class="muted">Esta secci&oacute;n es exclusiva para usuarios habilitados (<strong>' + escapeHtml(meta.label) + '</strong>). Inici&aacute; sesi&oacute;n con tu cuenta para continuar.</p>' +
           '<div class="btn-row" style="justify-content:center;margin-top:1rem;">' +
-            '<button type="button" class="btn btn--primary" data-switch-role="' + requiredRole + '">Ver como ' + escapeHtml(meta.shortLabel) + "</button>" +
-            '<a href="#/login" class="btn">Ingresar</a>' +
+            '<a href="#/login" class="btn btn--primary">Ingresar</a>' +
+            '<a href="#/inicio" class="btn">Volver al inicio</a>' +
           "</div>" +
         "</div>" +
       "</div>"
@@ -397,25 +488,60 @@
      Page Renderers (All 21 routes from sitemap_vola.png + #/mapa)
      ------------------------------------------------------------------------ */
   function pageInicio() {
+    const perView = 3;
+    const totalNews = state.news.length;
+    const maxOffset = Math.max(0, totalNews - perView);
+    if (state.newsOffset > maxOffset) state.newsOffset = maxOffset;
+    if (state.newsOffset < 0) state.newsOffset = 0;
+    const visibleNews = state.news.slice(state.newsOffset, state.newsOffset + perView);
+    const rangeStart = totalNews === 0 ? 0 : state.newsOffset + 1;
+    const rangeEnd = Math.min(totalNews, state.newsOffset + perView);
+
     return (
       '<div class="container">' +
+        '<section class="noticeboard" id="novedades" aria-label="Cartelera de novedades">' +
+          '<div class="noticeboard__header">' +
+            '<h2 class="noticeboard__title">Cartelera de novedades (' + totalNews + ")</h2>" +
+            '<div class="noticeboard__controls">' +
+              (totalNews > 0
+                ? '<span class="noticeboard__counter">' + rangeStart + "&ndash;" + rangeEnd + " de " + totalNews + "</span>" +
+                  '<div class="noticeboard__nav" role="group" aria-label="Desplazar novedades">' +
+                    '<button type="button" class="noticeboard__arrow" data-news-prev aria-label="Novedad anterior"' + (state.newsOffset <= 0 ? " disabled" : "") + '>&#8249;</button>' +
+                    '<button type="button" class="noticeboard__arrow" data-news-next aria-label="Siguiente novedad"' + (state.newsOffset >= maxOffset ? " disabled" : "") + '>&#8250;</button>' +
+                  "</div>"
+                : ""
+              ) +
+              '<a href="#/novedades" class="noticeboard__link">Ver todo</a>' +
+              (roleHasAccess("instructor") ? '<a href="#/instructor/novedades" class="noticeboard__link">+ Cargar novedad</a>' : "") +
+            "</div>" +
+          "</div>" +
+          '<div class="noticeboard__grid">' +
+            (totalNews === 0
+              ? '<div class="noticeboard__card"><p class="small muted">Sin novedades publicadas por el momento.</p></div>'
+              : visibleNews.map(function (n) {
+                  return (
+                    '<article class="noticeboard__card">' +
+                      '<div class="noticeboard__date">' + escapeHtml(n.date) + "</div>" +
+                      '<h3>' + escapeHtml(n.title) + "</h3>" +
+                      '<p class="small muted">' + escapeHtml(n.summary) + "</p>" +
+                    "</article>"
+                  );
+                }).join("")
+            ) +
+          "</div>" +
+        "</section>" +
+
         '<section class="hero">' +
           '<div>' +
             '<div class="hero__eyebrow">Escuela Argentina de Paramotor &middot; Sub-Comisi&oacute;n A.D.M.A.</div>' +
             '<h1>VOL&Aacute; / ADMA</h1>' +
             '<p>Escuela Argentina de Paramotor y Sub-Comisi&oacute;n de Paramotor &amp; Paratrike de A.D.M.A. Vuelos bautismo, cursos de piloto, estado del campo y sector privado para socios y alumnos.</p>' +
-            '<div class="btn-row">' +
-              '<a href="#/vuelos/bautismo" class="btn btn--primary">Vuelos bautismo</a>' +
-              '<a href="#/vuelos/cursos" class="btn">Cursos de piloto</a>' +
-              '<a href="#/clima" class="btn">Clima y campo</a>' +
-            "</div>" +
+            renderFieldOpenWidget() +
           "</div>" +
           '<div class="wire-media wire-media--hero">' +
             '<span class="wire-media__label">Foto destacada &mdash; Vuelo en paramotor sobre el predio</span>' +
           "</div>" +
         "</section>" +
-
-        renderFieldStatusBanner(true) +
 
         '<section id="quienes-somos" style="margin-top:1.75rem;">' +
           '<div class="section-title"><h2>Qui&eacute;nes somos / El club</h2></div>' +
@@ -444,10 +570,10 @@
             '<div class="panel__header"><h3>Comisi&oacute;n Directiva / Autoridades</h3></div>' +
             '<div class="grid grid--4">' +
               [
-                { role: "Presidente Sub-Comisi&oacute;n", name: "Nombre Apellido A" },
-                { role: "Secretar&iacute;a", name: "Nombre Apellido B" },
-                { role: "Tesorer&iacute;a", name: "Nombre Apellido C" },
-                { role: "Vocal / Seguridad", name: "Nombre Apellido D" }
+                { role: "Presidente Sub-Comisi&oacute;n", name: "Sub-Comisi&oacute;n ADMA" },
+                { role: "Secretar&iacute;a", name: "Titular a confirmar" },
+                { role: "Tesorer&iacute;a", name: "Titular a confirmar" },
+                { role: "Vocal / Seguridad", name: "Titular a confirmar" }
               ].map(function (a) {
                 return (
                   '<div class="card card--alt">' +
@@ -498,7 +624,7 @@
               '<p class="small"><strong>Coordenadas:</strong> <span class="mono">-34.60000, -58.70000</span></p>' +
               '<p class="small"><strong>Horarios habituales:</strong> S&aacute;bados, domingos y feriados por la ma&ntilde;ana/tarde (sujeto a clima).</p>' +
               '<div class="btn-row" style="margin-top:0.75rem;">' +
-                '<button type="button" class="btn btn--sm btn--primary" data-toast="Abriría la ubicación en Google Maps.">Abrir en Google Maps</button>' +
+                '<button type="button" class="btn btn--sm btn--primary" data-toast="Abriendo ubicación en Google Maps.">Abrir en Google Maps</button>' +
                 '<a href="#/clima" class="btn btn--sm">Estado del campo</a>' +
               "</div>" +
             "</aside>" +
@@ -513,64 +639,40 @@
             "</div>" +
           "</section>" +
         "</section>" +
+      "</div>"
+    );
+  }
 
-        '<section id="galeria" style="margin-top:1.75rem;">' +
-          '<div class="section-title"><h2>Novedades y Galer&iacute;a</h2></div>' +
+  function pageNovedades() {
+    return (
+      '<div class="container">' +
+        renderPageHeader({
+          crumbs: [{ label: "Inicio", href: "#/inicio" }, { label: "Novedades" }],
+          level: "public",
+          title: "Novedades",
+          desc: "Todas las novedades y avisos publicados en la cartelera del club.",
+          route: "#/novedades"
+        }) +
 
-          '<section class="panel">' +
-            '<div class="panel__header">' +
-              '<h3>Novedades (' + state.news.length + ")</h3>" +
-              (roleHasAccess("instructor") ? '<a href="#/instructor/novedades" class="btn btn--sm btn--dashed">+ Cargar novedad</a>' : "") +
-            "</div>" +
-            '<div class="item-list">' +
+        '<div class="btn-row" style="justify-content:space-between;margin-bottom:1rem;">' +
+          '<a href="#/inicio" class="btn btn--sm">&larr; Volver a Inicio</a>' +
+          (roleHasAccess("instructor") ? '<a href="#/instructor/novedades" class="btn btn--sm btn--primary">+ Cargar novedad</a>' : "") +
+        "</div>" +
+
+        (state.news.length === 0
+          ? '<div class="panel panel--dashed"><p class="small muted">Sin novedades publicadas por el momento.</p></div>'
+          : '<div class="item-list">' +
               state.news.map(function (n) {
                 return (
-                  '<article class="item-row">' +
-                    '<div>' +
-                      '<div class="item-row__meta">' + escapeHtml(n.date) + "</div>" +
-                      '<h3>' + escapeHtml(n.title) + "</h3>" +
-                      '<p class="small muted">' + escapeHtml(n.summary) + "</p>" +
-                    "</div>" +
-                    '<span class="badge badge--subtle">Novedad</span>' +
+                  '<article class="panel" style="margin-bottom:0;">' +
+                    '<div class="noticeboard__date" style="margin-bottom:0.35rem;">' + escapeHtml(n.date) + "</div>" +
+                    '<h2>' + escapeHtml(n.title) + "</h2>" +
+                    '<p class="small muted">' + escapeHtml(n.summary) + "</p>" +
                   "</article>"
                 );
               }).join("") +
-            "</div>" +
-          "</section>" +
-
-          '<section class="panel">' +
-            '<div class="panel__header"><h3>Galer&iacute;a de fotos</h3></div>' +
-            '<div class="grid grid--3">' +
-              state.galleryPhotos.map(function (p) {
-                return (
-                  '<figure class="card" style="margin:0;">' +
-                    '<div class="wire-media wire-media--card"><span class="wire-media__label">Foto</span></div>' +
-                    '<figcaption class="small"><strong>' + escapeHtml(p.caption) + '</strong><div class="xs mono muted">' + escapeHtml(p.date) + "</div></figcaption>" +
-                  "</figure>"
-                );
-              }).join("") +
-            "</div>" +
-          "</section>" +
-
-          '<section class="panel">' +
-            '<div class="panel__header"><h3>Videos</h3></div>' +
-            '<div class="grid grid--3">' +
-              state.galleryVideos.map(function (v) {
-                return (
-                  '<article class="card">' +
-                    '<div class="wire-media wire-media--video">' +
-                      '<i class="play-icon" aria-hidden="true">&#9658;</i>' +
-                      '<span class="wire-media__label">Video en YouTube</span>' +
-                      '<span class="xs">' + escapeHtml(v.duration) + "</span>" +
-                    "</div>" +
-                    '<strong>' + escapeHtml(v.title) + "</strong>" +
-                    '<span class="xs mono muted">' + escapeHtml(v.youtubeId) + "</span>" +
-                  "</article>"
-                );
-              }).join("") +
-            "</div>" +
-          "</section>" +
-        "</section>" +
+            "</div>"
+        ) +
       "</div>"
     );
   }
@@ -616,8 +718,8 @@
             '<p class="xs muted">El pago se coordina por WhatsApp o mediante link oficial de Mercado Pago.</p>' +
             '<hr style="border:0;border-top:1px solid var(--border);margin:0.85rem 0;">' +
             '<div class="btn-row" style="flex-direction:column;align-items:stretch;">' +
-              '<button type="button" class="btn btn--primary" data-toast="Abriría WhatsApp para consultar por un vuelo bautismo.">Consultar por WhatsApp</button>' +
-              '<button type="button" class="btn" data-toast="Redirigiría al link oficial de Mercado Pago.">Pagar con Mercado Pago</button>' +
+              '<button type="button" class="btn btn--primary" data-toast="Abriendo WhatsApp para consultar por un vuelo bautismo.">Consultar por WhatsApp</button>' +
+              '<button type="button" class="btn" data-toast="Redirigiendo al link oficial de Mercado Pago.">Pagar con Mercado Pago</button>' +
               '<a href="#/contacto" class="btn btn--dashed">Preguntas frecuentes</a>' +
             "</div>" +
           "</aside>" +
@@ -710,7 +812,7 @@
           "</li>" +
           '<li class="step-item">' +
             '<span class="step-num">4</span>' +
-            '<div><h3>Activaci&oacute;n de usuario personal</h3><p class="small muted">Recib&iacute;s tu usuario y contrase&ntilde;a personal para acceder al Sector Socios y Alumnos.</p></div>' +
+            '<div><h3>Activaci&oacute;n de rol Alumno / Socio</h3><p class="small muted">Cre&aacute;s tu cuenta como <strong>Usuario</strong> y Administraci&oacute;n cambia tu rol a <strong>Alumno / Socio</strong> para habilitar el Sector Socios y Alumnos.</p></div>' +
           "</li>" +
         "</ol>" +
 
@@ -726,10 +828,11 @@
           "</section>" +
           '<section class="panel panel--muted">' +
             '<h3>¿Quer&eacute;s iniciar el tr&aacute;mite?</h3>' +
-            '<p class="small muted">Escrib&iacute;nos desde la secci&oacute;n de contacto o solicit&aacute; una entrevista con la sub-comisi&oacute;n.</p>' +
+            '<p class="small muted">Escrib&iacute;nos desde la secci&oacute;n de contacto o cre&aacute; tu cuenta para ir avanzando con el alta.</p>' +
             '<div class="btn-row">' +
-              '<a href="#/contacto" class="btn btn--primary">Enviar consulta</a>' +
-              '<a href="#/login" class="btn">Ya soy socio / Ingresar</a>' +
+              '<a href="#/registro" class="btn btn--primary">Registrarse</a>' +
+              '<a href="#/contacto" class="btn">Enviar consulta</a>' +
+              '<a href="#/login" class="btn">Ya tengo cuenta</a>' +
             "</div>" +
           "</section>" +
         "</div>" +
@@ -816,15 +919,19 @@
 
             '<section class="panel">' +
               '<h2>Enviar una consulta</h2>' +
+              (state.role !== "visitor"
+                ? '<div class="notice small">Est&aacute;s conectado como <strong>' + escapeHtml(getActiveUser().name) + '</strong>. Tambi&eacute;n pod&eacute;s enviar y seguir tus respuestas en <a href="#/cuenta/consultas">Mis consultas</a>.</div>'
+                : ""
+              ) +
               '<form id="contact-form" class="form-grid">' +
                 '<div class="form-row">' +
                   '<div class="field">' +
                     '<label for="cf-name">Nombre y apellido</label>' +
-                    '<input id="cf-name" name="name" type="text" required placeholder="Ej: Juan Pérez">' +
+                    '<input id="cf-name" name="name" type="text" required placeholder="Ej: Juan Pérez" value="' + (state.role !== "visitor" ? escapeHtml(getActiveUser().name) : "") + '">' +
                   "</div>" +
                   '<div class="field">' +
                     '<label for="cf-contact">Email o tel&eacute;fono</label>' +
-                    '<input id="cf-contact" name="contact" type="text" required placeholder="Ej: juan@ejemplo.ar / 11-5555-0000">' +
+                    '<input id="cf-contact" name="contact" type="text" required placeholder="Ej: juan@correo.com / 11-5555-0000" value="' + (state.role !== "visitor" ? escapeHtml(getActiveUser().email) : "") + '">' +
                   "</div>" +
                 "</div>" +
                 '<div class="field">' +
@@ -853,7 +960,7 @@
               '<h3>WhatsApp directo</h3>' +
               '<p class="small muted">Canal principal recomendado para consultas r&aacute;pidas, coordinaci&oacute;n de turnos y transferencias.</p>' +
               '<p class="mono"><strong>' + escapeHtml(state.siteParams.whatsapp) + "</strong></p>" +
-              '<button type="button" class="btn btn--primary" style="width:100%;" data-toast="Abriría el chat de WhatsApp.">Escribir por WhatsApp</button>' +
+              '<button type="button" class="btn btn--primary" style="width:100%;" data-toast="Abriendo chat de WhatsApp.">Escribir por WhatsApp</button>' +
             "</section>" +
             '<section class="panel">' +
               '<h3>Otros canales</h3>' +
@@ -874,33 +981,17 @@
           crumbs: [{ label: "Inicio", href: "#/inicio" }, { label: "Tienda / Equipamiento" }],
           level: "public",
           title: "Tienda / Equipamiento",
-          desc: "Indumentaria del club y equipamiento disponible a pedido.",
+          desc: "Indumentaria y equipamiento del club.",
           route: "#/tienda"
         }) +
 
-        '<div class="notice">' +
-          'Las compras se coordinan directamente por WhatsApp o mediante link externo oficial de Mercado Pago.' +
-        "</div>" +
-
         (!state.showStore
           ? '<div class="panel panel--dashed"><p><strong>Tienda oculta temporalmente.</strong> Pod&eacute;s volver a habilitarla desde Administraci&oacute;n &rarr; Gesti&oacute;n de contenido.</p></div>'
-          : '<div class="grid grid--4">' +
-              state.products.map(function (p) {
-                return (
-                  '<article class="card">' +
-                    '<div class="wire-media wire-media--card"><span class="wire-media__label">Foto del producto</span></div>' +
-                    '<span class="xs mono muted">' + escapeHtml(p.category) + "</span>" +
-                    '<h3>' + escapeHtml(p.name) + "</h3>" +
-                    '<p class="small muted">' + escapeHtml(p.note) + "</p>" +
-                    '<p><strong>' + escapeHtml(p.price) + "</strong></p>" +
-                    '<div class="card__footer" style="flex-direction:column;align-items:stretch;">' +
-                      '<button type="button" class="btn btn--sm btn--primary" data-toast="Consulta por WhatsApp: ' + escapeHtml(p.name) + '">Consultar por WhatsApp</button>' +
-                      '<button type="button" class="btn btn--sm" data-toast="Redirigiría al link oficial de Mercado Pago.">Mercado Pago</button>' +
-                    "</div>" +
-                  "</article>"
-                );
-              }).join("") +
-            "</div>"
+          : '<section class="panel panel--dashed" style="max-width:560px;margin:1.5rem auto;text-align:center;padding:2.25rem 1.5rem;">' +
+              '<span class="badge badge--subtle" style="margin-bottom:0.75rem;">En construcci&oacute;n</span>' +
+              '<h2>Secci&oacute;n en construcci&oacute;n</h2>' +
+              '<p class="small muted">Estamos preparando el cat&aacute;logo de indumentaria y equipamiento del club. Pr&oacute;ximamente vas a poder ver las novedades en esta secci&oacute;n.</p>' +
+            "</section>"
         ) +
       "</div>"
     );
@@ -910,49 +1001,204 @@
     return (
       '<div class="container">' +
         renderPageHeader({
-          crumbs: [{ label: "Inicio", href: "#/inicio" }, { label: "Ingresar (Login)" }],
+          crumbs: [{ label: "Inicio", href: "#/inicio" }, { label: "Ingresar" }],
           level: "public",
           title: "Ingresar",
-          desc: "Acceso al sector privado para socios, alumnos e instructores.",
+          desc: "Acceso a tu cuenta de Usuario, Alumno / Socio, Instructor o Administración.",
           route: "#/login"
         }) +
 
+        '<section class="panel" style="max-width:480px;margin:0 auto;">' +
+          '<h2>Iniciar sesi&oacute;n</h2>' +
+          '<div class="notice small">' +
+            'Las cuentas nuevas comienzan con rol <strong>Usuario</strong>. Administraci&oacute;n asigna los roles de Alumno / Socio, Instructor o Administrador seg&uacute;n corresponda.' +
+          "</div>" +
+          '<form id="login-form" class="form-grid">' +
+            '<div class="field">' +
+              '<label for="lg-email">Correo electr&oacute;nico</label>' +
+              '<input id="lg-email" name="email" type="email" required placeholder="usuario@correo.com">' +
+            "</div>" +
+            '<div class="field">' +
+              '<label for="lg-pass">Contrase&ntilde;a</label>' +
+              '<input id="lg-pass" name="password" type="password" required placeholder="••••••••">' +
+            "</div>" +
+            '<button type="submit" class="btn btn--primary">Ingresar</button>' +
+          "</form>" +
+          '<p class="small muted" style="margin-top:1rem;text-align:center;">' +
+            '&iquest;Todav&iacute;a no ten&eacute;s cuenta? <a href="#/registro">Crear cuenta</a>' +
+          "</p>" +
+        "</section>" +
+      "</div>"
+    );
+  }
+
+  function pageRegistro() {
+    return (
+      '<div class="container">' +
+        renderPageHeader({
+          crumbs: [{ label: "Inicio", href: "#/inicio" }, { label: "Registrarse" }],
+          level: "public",
+          title: "Crear cuenta",
+          desc: "Registrate para tener tu cuenta personal en VOLÁ / ADMA.",
+          route: "#/registro"
+        }) +
+
+        '<section class="panel" style="max-width:500px;margin:0 auto;">' +
+          '<h2>Registro de usuario</h2>' +
+          '<div class="notice small">' +
+            'Al registrarte obten&eacute;s una cuenta con rol <strong>Usuario</strong>. Si sos alumno o socio del club, Administraci&oacute;n puede cambiar tu rol a <strong>Alumno / Socio</strong> para habilitar el sector privado.' +
+          "</div>" +
+          '<form id="register-form" class="form-grid">' +
+            '<div class="field">' +
+              '<label for="rg-name">Nombre y apellido</label>' +
+              '<input id="rg-name" name="name" type="text" required placeholder="Ej: Juan Pérez">' +
+            "</div>" +
+            '<div class="field">' +
+              '<label for="rg-email">Correo electr&oacute;nico</label>' +
+              '<input id="rg-email" name="email" type="email" required placeholder="usuario@correo.com">' +
+            "</div>" +
+            '<div class="field">' +
+              '<label for="rg-phone">Tel&eacute;fono / WhatsApp</label>' +
+              '<input id="rg-phone" name="phone" type="text" placeholder="Ej: +54 9 11 5555-0000">' +
+            "</div>" +
+            '<div class="form-row">' +
+              '<div class="field">' +
+                '<label for="rg-pass">Contrase&ntilde;a</label>' +
+                '<input id="rg-pass" name="password" type="password" required minlength="6" placeholder="Mínimo 6 caracteres">' +
+              "</div>" +
+              '<div class="field">' +
+                '<label for="rg-pass2">Repetir contrase&ntilde;a</label>' +
+                '<input id="rg-pass2" name="passwordConfirm" type="password" required minlength="6" placeholder="Repetí tu clave">' +
+              "</div>" +
+            "</div>" +
+            '<button type="submit" class="btn btn--primary">Crear cuenta</button>' +
+          "</form>" +
+          '<p class="small muted" style="margin-top:1rem;text-align:center;">' +
+            '&iquest;Ya ten&eacute;s cuenta? <a href="#/login">Ingresar</a>' +
+          "</p>" +
+        "</section>" +
+      "</div>"
+    );
+  }
+
+  function pageUsuarioCuenta() {
+    if (!roleHasAccess("usuario")) return renderAccessGate("usuario", "Mi cuenta", "#/cuenta");
+    const active = getActiveUser();
+    return (
+      '<div class="container">' +
+        renderPageHeader({
+          crumbs: [{ label: "Inicio", href: "#/inicio" }, { label: "Mi cuenta" }],
+          level: state.role,
+          subnavKey: "usuario",
+          title: "Mi cuenta",
+          desc: "Datos básicos de tu perfil, estado de tu rol y cambio de contraseña.",
+          route: "#/cuenta"
+        }) +
+
+        (state.role === "usuario"
+          ? '<section class="panel panel--dashed">' +
+              '<div class="panel__header"><h3>Tu rol actual: Usuario</h3>' + roleBadge("usuario") + "</div>" +
+              '<p class="small muted">Con tu cuenta registrada pod&eacute;s enviar consultas a Administraci&oacute;n y gestionar tus datos personales. Cuando te asocies o te inscribas en un curso, Administraci&oacute;n cambiar&aacute; tu rol a <strong>Alumno / Socio</strong> para habilitar manuales, comunicados internos y reglamentos.</p>' +
+              '<div class="btn-row">' +
+                '<a href="#/cuenta/consultas" class="btn btn--sm btn--primary">Mis consultas</a>' +
+                '<a href="#/vuelos/asociarse" class="btn btn--sm">Ver c&oacute;mo asociarse</a>' +
+              "</div>" +
+            "</section>"
+          : ""
+        ) +
+
         '<div class="grid grid--2">' +
           '<section class="panel">' +
-            '<h2>Iniciar sesi&oacute;n</h2>' +
-            '<div class="notice small">' +
-              '<strong>Sin registro p&uacute;blico:</strong> las cuentas las da de alta o las aprueba Administraci&oacute;n para proteger el material interno del club.' +
-            "</div>" +
-            '<form id="login-form" class="form-grid">' +
-              '<div class="field">' +
-                '<label for="lg-email">Correo electr&oacute;nico</label>' +
-                '<input id="lg-email" name="email" type="email" required placeholder="usuario@correo.com">' +
-              "</div>" +
-              '<div class="field">' +
-                '<label for="lg-pass">Contrase&ntilde;a</label>' +
-                '<input id="lg-pass" name="password" type="password" required placeholder="••••••••">' +
-              "</div>" +
-              '<button type="submit" class="btn btn--primary">Ingresar</button>' +
+            '<div class="panel__header"><h2>Datos personales</h2>' + roleBadge(state.role) + "</div>" +
+            '<form id="account-form" class="form-grid">' +
+              '<div class="field"><label for="ac-name">Nombre</label><input id="ac-name" type="text" value="' + escapeHtml(active.name) + '"></div>' +
+              '<div class="field"><label for="ac-email">Correo</label><input id="ac-email" type="email" value="' + escapeHtml(active.email) + '"></div>' +
+              '<div class="field"><label for="ac-phone">Tel&eacute;fono / WhatsApp</label><input id="ac-phone" type="text" value="+54 9 11 5555-0199"></div>' +
+              '<button type="submit" class="btn btn--primary">Guardar datos</button>' +
             "</form>" +
           "</section>" +
 
           '<section class="panel panel--muted">' +
-            '<h2>Perfiles de ejemplo</h2>' +
-            '<p class="small muted">Eleg&iacute; un perfil para recorrer las vistas privadas:</p>' +
-            '<div class="item-list">' +
-              '<button type="button" class="item-row" data-go-role="socio" data-go-route="#/socios/comunicados" style="text-align:left;cursor:pointer;width:100%;">' +
-                '<div><strong>Entrar como Alumno / Socio</strong><div class="xs muted">Abre Sector Socios y Alumnos</div></div>' +
-                roleBadge("socio") +
-              "</button>" +
-              '<button type="button" class="item-row" data-go-role="instructor" data-go-route="#/instructor/novedades" style="text-align:left;cursor:pointer;width:100%;">' +
-                '<div><strong>Entrar como Instructor</strong><div class="xs muted">Abre Panel de Instructor</div></div>' +
-                roleBadge("instructor") +
-              "</button>" +
-              '<button type="button" class="item-row" data-go-role="admin" data-go-route="#/admin/usuarios" style="text-align:left;cursor:pointer;width:100%;">' +
-                '<div><strong>Entrar como Administrador</strong><div class="xs muted">Abre Administraci&oacute;n</div></div>' +
-                roleBadge("admin") +
-              "</button>" +
-            "</div>" +
+            '<h2>Cambiar contrase&ntilde;a</h2>' +
+            '<form id="password-form" class="form-grid">' +
+              '<div class="field"><label for="pw-cur">Contrase&ntilde;a actual</label><input id="pw-cur" type="password" required></div>' +
+              '<div class="field"><label for="pw-new">Nueva contrase&ntilde;a</label><input id="pw-new" type="password" required></div>' +
+              '<div class="field"><label for="pw-rep">Repetir nueva contrase&ntilde;a</label><input id="pw-rep" type="password" required></div>' +
+              '<button type="submit" class="btn">Actualizar contrase&ntilde;a</button>' +
+            "</form>" +
+          "</section>" +
+        "</div>" +
+      "</div>"
+    );
+  }
+
+  function pageUsuarioConsultas() {
+    if (!roleHasAccess("usuario")) return renderAccessGate("usuario", "Mis consultas", "#/cuenta/consultas");
+    const active = getActiveUser();
+    const myInquiries = state.userInquiries.filter(function (iq) {
+      return iq.userEmail.toLowerCase() === active.email.toLowerCase();
+    });
+
+    return (
+      '<div class="container">' +
+        renderPageHeader({
+          crumbs: [{ label: "Inicio", href: "#/inicio" }, { label: "Mi cuenta", href: "#/cuenta" }, { label: "Mis consultas" }],
+          level: state.role,
+          subnavKey: "usuario",
+          title: "Mis consultas",
+          desc: "Enviá consultas directamente a Administración y seguí las respuestas.",
+          route: "#/cuenta/consultas"
+        }) +
+
+        '<div class="grid grid--2">' +
+          '<section class="panel">' +
+            '<h2>Nueva consulta</h2>' +
+            '<p class="xs muted">Enviando como <strong>' + escapeHtml(active.name) + '</strong> (<span class="mono">' + escapeHtml(active.email) + "</span>)</p>" +
+            '<form id="user-inquiry-form" class="form-grid">' +
+              '<div class="field">' +
+                '<label for="ui-subject">Asunto</label>' +
+                '<select id="ui-subject" name="subject">' +
+                  '<option value="Vuelo bautismo">Vuelo bautismo</option>' +
+                  '<option value="Curso de piloto inicial">Curso de piloto inicial</option>' +
+                  '<option value="Adaptación de piloto">Adaptaci&oacute;n de piloto</option>' +
+                  '<option value="Solicitud de rol Alumno / Socio">Solicitud de rol Alumno / Socio</option>' +
+                  '<option value="Cuotas / Administración">Cuotas / Administraci&oacute;n</option>' +
+                  '<option value="Otra consulta">Otra consulta</option>' +
+                "</select>" +
+              "</div>" +
+              '<div class="field">' +
+                '<label for="ui-message">Mensaje</label>' +
+                '<textarea id="ui-message" name="message" required placeholder="Escribí tu consulta para Administración..."></textarea>' +
+              "</div>" +
+              '<button type="submit" class="btn btn--primary">Enviar consulta</button>' +
+            "</form>" +
+          "</section>" +
+
+          '<section class="panel panel--muted">' +
+            '<h2>Historial de consultas (' + myInquiries.length + ")</h2>" +
+            (myInquiries.length === 0
+              ? '<div class="notice small">Todav&iacute;a no enviaste consultas con esta cuenta.</div>'
+              : '<div class="item-list">' +
+                  myInquiries.map(function (iq) {
+                    return (
+                      '<article class="item-row" style="flex-direction:column;align-items:stretch;">' +
+                        '<div class="page-header__top" style="margin-bottom:0.25rem;">' +
+                          '<span class="item-row__meta" style="margin:0;">' + escapeHtml(iq.date) + " &middot; " + escapeHtml(iq.subject) + "</span>" +
+                          '<span class="badge ' + (iq.status === "Respondida" ? "badge--public" : "badge--instructor") + '">' + escapeHtml(iq.status) + "</span>" +
+                        "</div>" +
+                        '<p class="small" style="margin:0;">' + escapeHtml(iq.message) + "</p>" +
+                        (iq.reply
+                          ? '<div class="notice small" style="margin:0.5rem 0 0 0;">' +
+                              '<strong>Respuesta de Administraci&oacute;n' + (iq.repliedAt ? ' (' + escapeHtml(iq.repliedAt) + ')' : "") + ':</strong><br>' +
+                              escapeHtml(iq.reply) +
+                            "</div>"
+                          : ""
+                        ) +
+                      "</article>"
+                    );
+                  }).join("") +
+                "</div>"
+            ) +
           "</section>" +
         "</div>" +
       "</div>"
@@ -1080,7 +1326,7 @@
 
   function pageSociosCuenta() {
     if (!roleHasAccess("socio")) return renderAccessGate("socio", "Sector Socios y Alumnos · Mi cuenta", "#/socios/cuenta");
-    const active = ROLE_META[state.role];
+    const active = getActiveUser();
     return (
       '<div class="container">' +
         renderPageHeader({
@@ -1092,12 +1338,17 @@
           route: "#/socios/cuenta"
         }) +
 
+        '<section class="panel panel--muted">' +
+          '<div class="panel__header"><h3>Mis consultas a Administraci&oacute;n</h3><a href="#/cuenta/consultas" class="btn btn--sm">Ir a Mis consultas</a></div>' +
+          '<p class="small muted">Desde <strong>Mis consultas</strong> pod&eacute;s enviar mensajes directos a Administraci&oacute;n y ver las respuestas recibidas.</p>' +
+        "</section>" +
+
         '<div class="grid grid--2">' +
           '<section class="panel">' +
             '<div class="panel__header"><h2>Datos personales</h2>' + roleBadge(state.role === "visitor" ? "public" : state.role) + "</div>" +
             '<form id="account-form" class="form-grid">' +
-              '<div class="field"><label for="ac-name">Nombre</label><input id="ac-name" type="text" value="' + escapeHtml(active.userName) + '"></div>' +
-              '<div class="field"><label for="ac-email">Correo</label><input id="ac-email" type="email" value="' + escapeHtml(active.userEmail) + '"></div>' +
+              '<div class="field"><label for="ac-name">Nombre</label><input id="ac-name" type="text" value="' + escapeHtml(active.name) + '"></div>' +
+              '<div class="field"><label for="ac-email">Correo</label><input id="ac-email" type="email" value="' + escapeHtml(active.email) + '"></div>' +
               '<div class="field"><label for="ac-phone">Tel&eacute;fono / WhatsApp</label><input id="ac-phone" type="text" value="+54 9 11 5555-0199"></div>' +
               '<button type="submit" class="btn btn--primary">Guardar datos</button>' +
             "</form>" +
@@ -1118,15 +1369,15 @@
   }
 
   function pageInstructorNovedades() {
-    if (!roleHasAccess("instructor")) return renderAccessGate("instructor", "Panel de Instructor · Cargar novedades y galería", "#/instructor/novedades");
+    if (!roleHasAccess("instructor")) return renderAccessGate("instructor", "Panel de Instructor · Cargar novedades", "#/instructor/novedades");
     return (
       '<div class="container">' +
         renderPageHeader({
-          crumbs: [{ label: "Inicio", href: "#/inicio" }, { label: "Panel de Instructor" }, { label: "Cargar novedades y galería" }],
+          crumbs: [{ label: "Inicio", href: "#/inicio" }, { label: "Panel de Instructor" }, { label: "Cargar novedades" }],
           level: "instructor",
           subnavKey: "instructor",
-          title: "Cargar novedades y galer&iacute;a",
-          desc: "Publica novedades, fotos y videos directamente en Inicio sin acceder a usuarios ni configuración.",
+          title: "Cargar novedades",
+          desc: "Publica avisos y noticias directamente en la cartelera superior de Inicio sin acceder a usuarios ni configuración.",
           route: "#/instructor/novedades"
         }) +
 
@@ -1136,20 +1387,29 @@
             '<form id="news-form" class="form-grid">' +
               '<div class="field"><label for="nf-title">T&iacute;tulo</label><input id="nf-title" name="title" type="text" required placeholder="Ej: Jornada de práctica este sábado"></div>' +
               '<div class="field"><label for="nf-summary">Resumen</label><textarea id="nf-summary" name="summary" required placeholder="Detalle corto de la noticia..."></textarea></div>' +
-              '<button type="submit" class="btn btn--primary">Publicar novedad</button>' +
+              '<button type="submit" class="btn btn--primary">Publicar en cartelera</button>' +
             "</form>" +
           "</section>" +
 
-          '<section class="panel">' +
-            '<h2>Sumar foto o video a la galer&iacute;a</h2>' +
-            '<form id="media-form" class="form-grid">' +
-              '<div class="field"><label for="mf-type">Tipo de recurso</label>' +
-                '<select id="mf-type" name="type"><option value="photo">Foto</option><option value="video">Video de YouTube</option></select>' +
-              "</div>" +
-              '<div class="field"><label for="mf-title">T&iacute;tulo / Ep&iacute;grafe</label><input id="mf-title" name="title" type="text" required placeholder="Ej: Vuelo al atardecer"></div>' +
-              '<div class="field"><label for="mf-ref">Enlace de YouTube (opcional)</label><input id="mf-ref" name="ref" type="text" placeholder="youtu.be/..."></div>' +
-              '<button type="submit" class="btn">Agregar a galer&iacute;a</button>' +
-            "</form>" +
+          '<section class="panel panel--muted">' +
+            '<h2>Publicadas en cartelera (' + state.news.length + ")</h2>" +
+            '<div class="item-list">' +
+              (state.news.length === 0
+                ? '<div class="notice small">No hay novedades publicadas.</div>'
+                : state.news.map(function (n) {
+                    return (
+                      '<div class="item-row">' +
+                        '<div>' +
+                          '<div class="item-row__meta">' + escapeHtml(n.date) + "</div>" +
+                          '<strong>' + escapeHtml(n.title) + "</strong>" +
+                          '<p class="xs muted" style="margin:0.2rem 0 0 0;">' + escapeHtml(n.summary) + "</p>" +
+                        "</div>" +
+                        '<button type="button" class="btn btn--sm" data-delete-news="' + n.id + '">Quitar</button>' +
+                      "</div>"
+                    );
+                  }).join("")
+              ) +
+            "</div>" +
           "</section>" +
         "</div>" +
       "</div>"
@@ -1158,7 +1418,7 @@
 
   function pageInstructorClima() {
     if (!roleHasAccess("instructor")) return renderAccessGate("instructor", "Panel de Instructor · Actualizar clima y campo", "#/instructor/clima");
-    const fs = state.fieldStatus;
+    const fo = state.fieldOpen;
     return (
       '<div class="container">' +
         renderPageHeader({
@@ -1166,36 +1426,31 @@
           level: "instructor",
           subnavKey: "instructor",
           title: "Actualizar clima y campo",
-          desc: "Modifica el cartel oficial de estado del campo que ven los visitantes en Inicio y en Clima.",
+          desc: "Modifica el estado oficial del campo (Abierto / Cerrado) que se muestra en todo el sitio.",
           route: "#/instructor/clima"
         }) +
 
         renderFieldStatusBanner(true) +
 
         '<section class="panel">' +
-          '<h2>Nuevo estado del campo</h2>' +
+          '<h2>Estado del campo</h2>' +
           '<form id="field-status-form" class="form-grid">' +
             '<div class="form-row">' +
               '<div class="field">' +
                 '<label for="fs-status">Estado</label>' +
-                '<select id="fs-status" name="status">' +
-                  '<option value="HABILITADO"' + (fs.status === "HABILITADO" ? " selected" : "") + '>HABILITADO</option>' +
-                  '<option value="PRECAUCION"' + (fs.status === "PRECAUCION" ? " selected" : "") + '>PRECAUCI&Oacute;N</option>' +
-                  '<option value="SUSPENDIDO"' + (fs.status === "SUSPENDIDO" ? " selected" : "") + '>SUSPENDIDO</option>' +
+                '<select id="fs-status" name="isOpen">' +
+                  '<option value="open"' + (fo.isOpen ? " selected" : "") + '>Abierto</option>' +
+                  '<option value="closed"' + (!fo.isOpen ? " selected" : "") + '>Cerrado</option>' +
                 "</select>" +
               "</div>" +
               '<div class="field">' +
-                '<label for="fs-wind">Resumen de viento</label>' +
-                '<input id="fs-wind" name="windNote" type="text" required value="' + escapeHtml(fs.windNote) + '">' +
+                '<label for="fs-note">Nota breve (opcional)</label>' +
+                '<input id="fs-note" name="note" type="text" value="' + escapeHtml(fo.note) + '" placeholder="Ej: Predio disponible para actividad.">' +
               "</div>" +
             "</div>" +
-            '<div class="field">' +
-              '<label for="fs-msg">Mensaje para pilotos y alumnos</label>' +
-              '<textarea id="fs-msg" name="message" required>' + escapeHtml(fs.message) + "</textarea>" +
-            "</div>" +
             '<div class="btn-row">' +
-              '<button type="submit" class="btn btn--primary">Guardar y actualizar cartel</button>' +
-              '<a href="#/clima" class="btn">Ver vista p&uacute;blica Clima</a>' +
+              '<button type="submit" class="btn btn--primary">Guardar estado</button>' +
+              '<a href="#/clima" class="btn">Ver vista Clima</a>' +
             "</div>" +
           "</form>" +
         "</section>" +
@@ -1269,6 +1524,7 @@
             '<input type="search" id="user-search" placeholder="Buscar por nombre o email..." value="' + escapeHtml(state.userFilter.query) + '">' +
             '<select id="user-role-filter" aria-label="Filtrar por rol">' +
               '<option value="all"' + (roleF === "all" ? " selected" : "") + '>Todos los roles</option>' +
+              '<option value="usuario"' + (roleF === "usuario" ? " selected" : "") + '>Usuario</option>' +
               '<option value="socio"' + (roleF === "socio" ? " selected" : "") + '>Alumno / Socio</option>' +
               '<option value="instructor"' + (roleF === "instructor" ? " selected" : "") + '>Instructor</option>' +
               '<option value="admin"' + (roleF === "admin" ? " selected" : "") + '>Administrador</option>' +
@@ -1293,6 +1549,7 @@
                     "<tr>" +
                       '<td><strong>' + escapeHtml(u.name) + '</strong><div class="xs mono muted">' + escapeHtml(u.email) + "</div></td>" +
                       '<td><select data-user-role-id="' + u.id + '" aria-label="Rol de ' + escapeHtml(u.name) + '">' +
+                        '<option value="usuario"' + (u.role === "usuario" ? " selected" : "") + '>Usuario</option>' +
                         '<option value="socio"' + (u.role === "socio" ? " selected" : "") + '>Socio / Alumno</option>' +
                         '<option value="instructor"' + (u.role === "instructor" ? " selected" : "") + '>Instructor</option>' +
                         '<option value="admin"' + (u.role === "admin" ? " selected" : "") + '>Administrador</option>' +
@@ -1321,6 +1578,7 @@
             "</div>" +
             '<div class="btn-row">' +
               '<select name="role" aria-label="Rol del nuevo usuario" style="padding:0.45rem 0.65rem;border:1px solid var(--border-mid);border-radius:3px;background:#fff;">' +
+                '<option value="usuario">Usuario</option>' +
                 '<option value="socio">Alumno / Socio</option>' +
                 '<option value="instructor">Instructor</option>' +
                 '<option value="admin">Administrador</option>' +
@@ -1435,6 +1693,98 @@
     );
   }
 
+  function pageAdminConsultasUsuarios() {
+    if (!roleHasAccess("admin")) return renderAccessGate("admin", "Administración · Consultas de usuarios", "#/admin/consultas-usuarios");
+    const q = state.userInquiryFilter.query.trim().toLowerCase();
+    const statusF = state.userInquiryFilter.status;
+    const filtered = state.userInquiries.filter(function (iq) {
+      const okStatus = statusF === "all" || iq.status === statusF;
+      const okQ = !q ||
+        iq.userName.toLowerCase().includes(q) ||
+        iq.userEmail.toLowerCase().includes(q) ||
+        iq.subject.toLowerCase().includes(q) ||
+        iq.message.toLowerCase().includes(q);
+      return okStatus && okQ;
+    });
+    const replying = state.userInquiries.find(function (iq) { return iq.id === state.activeReplyInquiryId; }) || null;
+
+    return (
+      '<div class="container">' +
+        renderPageHeader({
+          crumbs: [{ label: "Inicio", href: "#/inicio" }, { label: "Administración" }, { label: "Consultas de usuarios" }],
+          level: "admin",
+          subnavKey: "admin",
+          title: "Consultas de usuarios",
+          desc: "Consultas enviadas por usuarios registrados y socios, con seguimiento y respuesta directa.",
+          route: "#/admin/consultas-usuarios"
+        }) +
+
+        '<section class="panel">' +
+          '<div class="toolbar">' +
+            '<input type="search" id="user-inquiry-search" placeholder="Buscar por usuario, correo, asunto o mensaje..." value="' + escapeHtml(state.userInquiryFilter.query) + '">' +
+            '<select id="user-inquiry-status-filter" aria-label="Filtrar por estado">' +
+              '<option value="all"' + (statusF === "all" ? " selected" : "") + '>Todos los estados</option>' +
+              '<option value="Pendiente"' + (statusF === "Pendiente" ? " selected" : "") + '>Pendiente</option>' +
+              '<option value="Respondida"' + (statusF === "Respondida" ? " selected" : "") + '>Respondida</option>' +
+            "</select>" +
+          "</div>" +
+
+          '<div class="table-wrap">' +
+            '<table>' +
+              '<thead><tr><th>Fecha</th><th>Usuario</th><th>Asunto</th><th>Mensaje y respuesta</th><th>Estado</th><th>Acciones</th></tr></thead>' +
+              "<tbody>" +
+                (filtered.length === 0
+                  ? '<tr><td colspan="6" class="muted small">No se encontraron consultas para ese filtro.</td></tr>'
+                  : filtered.map(function (iq) {
+                      return (
+                        "<tr>" +
+                          '<td class="mono xs">' + escapeHtml(iq.date) + "</td>" +
+                          '<td><strong>' + escapeHtml(iq.userName) + '</strong><div class="xs mono muted">' + escapeHtml(iq.userEmail) + '</div><div style="margin-top:0.25rem;">' + roleBadge(iq.userRole) + "</div></td>" +
+                          "<td>" + escapeHtml(iq.subject) + "</td>" +
+                          '<td class="small">' +
+                            escapeHtml(iq.message) +
+                            (iq.reply
+                              ? '<div class="notice small" style="margin:0.45rem 0 0 0;padding:0.45rem 0.65rem;"><strong>Respuesta' + (iq.repliedAt ? ' (' + escapeHtml(iq.repliedAt) + ')' : "") + ':</strong> ' + escapeHtml(iq.reply) + "</div>"
+                              : ""
+                            ) +
+                          "</td>" +
+                          '<td><span class="badge ' + (iq.status === "Respondida" ? "badge--public" : "badge--instructor") + '">' + escapeHtml(iq.status) + "</span></td>" +
+                          '<td><div class="btn-row">' +
+                            '<button type="button" class="btn btn--sm btn--primary" data-reply-user-inquiry="' + iq.id + '">' + (iq.reply ? "Editar respuesta" : "Responder") + "</button>" +
+                            '<button type="button" class="btn btn--sm" data-toggle-user-inquiry="' + iq.id + '">' + (iq.status === "Respondida" ? "Marcar pendiente" : "Marcar respondida") + "</button>" +
+                          "</div></td>" +
+                        "</tr>"
+                      );
+                    }).join("")
+                ) +
+              "</tbody>" +
+            "</table>" +
+          "</div>" +
+        "</section>" +
+
+        (replying
+          ? '<section class="panel panel--muted">' +
+              '<div class="panel__header">' +
+                '<h3>Responder a ' + escapeHtml(replying.userName) + " &mdash; " + escapeHtml(replying.subject) + "</h3>" +
+                '<button type="button" class="btn btn--sm" id="close-reply-editor">Cerrar</button>' +
+              "</div>" +
+              '<p class="small muted"><strong>Consulta:</strong> ' + escapeHtml(replying.message) + "</p>" +
+              '<form id="reply-user-inquiry-form" class="form-grid">' +
+                '<div class="field">' +
+                  '<label for="rui-text">Respuesta de Administraci&oacute;n</label>' +
+                  '<textarea id="rui-text" name="reply" required placeholder="Escribí la respuesta que verá el usuario en Mis consultas...">' + escapeHtml(replying.reply) + "</textarea>" +
+                "</div>" +
+                '<div class="btn-row">' +
+                  '<button type="submit" class="btn btn--primary">Guardar respuesta</button>' +
+                "</div>" +
+              "</form>" +
+            "</section>"
+          : ""
+        ) +
+      "</div>"
+    );
+  }
+
   function pageAdminMetricas() {
     if (!roleHasAccess("admin")) return renderAccessGate("admin", "Administración · Métricas y uso del hosting", "#/admin/metricas");
     const m = state.metrics;
@@ -1515,6 +1865,37 @@
         }) +
 
         '<section class="panel">' +
+          '<div class="panel__header">' +
+            '<h2>Estado del campo (Inicio)</h2>' +
+            '<span class="field-open-pill ' + (state.fieldOpen.isOpen ? "field-open-pill--open" : "field-open-pill--closed") + '">' +
+              (state.fieldOpen.isOpen ? "ABIERTO" : "CERRADO") +
+            "</span>" +
+          "</div>" +
+          '<p class="small muted">Defin&iacute; si el cartel de la izquierda en Inicio muestra el campo como abierto o cerrado.</p>' +
+          '<form id="field-open-form" class="form-grid">' +
+            '<div class="form-row">' +
+              '<div class="field">' +
+                '<label for="fo-status">Estado</label>' +
+                '<select id="fo-status" name="isOpen">' +
+                  '<option value="open"' + (state.fieldOpen.isOpen ? " selected" : "") + '>Abierto</option>' +
+                  '<option value="closed"' + (!state.fieldOpen.isOpen ? " selected" : "") + '>Cerrado</option>' +
+                "</select>" +
+              "</div>" +
+              '<div class="field">' +
+                '<label for="fo-note">Nota breve (opcional)</label>' +
+                '<input id="fo-note" name="note" type="text" value="' + escapeHtml(state.fieldOpen.note) + '" placeholder="Ej: Predio disponible para actividad.">' +
+              "</div>" +
+            "</div>" +
+            '<div class="btn-row">' +
+              '<button type="submit" class="btn btn--primary">Guardar estado</button>' +
+              '<button type="button" class="btn" data-toggle-field-open>' +
+                (state.fieldOpen.isOpen ? "Cerrar campo" : "Abrir campo") +
+              "</button>" +
+            "</div>" +
+          "</form>" +
+        "</section>" +
+
+        '<section class="panel">' +
           '<form id="params-form" class="form-grid">' +
             '<div class="field"><label for="sp-predio">Ubicaci&oacute;n del predio</label><input id="sp-predio" name="predio" type="text" required value="' + escapeHtml(sp.predio) + '"></div>' +
             '<div class="form-row">' +
@@ -1572,7 +1953,7 @@
               '<a href="#/inicio" class="sm-node sm-node--root">' +
                 '<strong>Inicio</strong>' +
                 '<strong>VOL&Aacute; / ADMA</strong>' +
-                '<small>Qui&eacute;nes somos &middot; Ubicaci&oacute;n &middot; Novedades y Galer&iacute;a</small>' +
+                '<small>Cartelera de novedades &middot; Qui&eacute;nes somos &middot; Ubicaci&oacute;n</small>' +
               "</a>" +
             "</div>" +
 
@@ -1589,7 +1970,18 @@
               '<div class="sm-row">' + nodeLink("Clima y estado del campo", "#/clima", "public") + '<div></div></div>' +
               '<div class="sm-row">' + nodeLink("Preguntas frecuentes y Contacto", "#/contacto", "public") + '<div></div></div>' +
               '<div class="sm-row">' + nodeLink("Tienda / Equipamiento (opcional)", "#/tienda", "public") + '<div></div></div>' +
-              '<div class="sm-row">' + nodeLink("Ingresar (Login)", "#/login", "public") + '<div></div></div>' +
+              '<div class="sm-row">' + nodeLink("Ingresar", "#/login", "public") + '<div></div></div>' +
+              '<div class="sm-row">' + nodeLink("Registrarse", "#/registro", "public") + '<div></div></div>' +
+
+              '<hr class="sm-divider">' +
+
+              '<div class="sm-row">' +
+                nodeLink("Mi cuenta (Rol Usuario)", "#/cuenta", "usuario", "usuario") +
+                '<div class="sm-children">' +
+                  nodeLink("Mi cuenta", "#/cuenta", "usuario", "usuario") +
+                  nodeLink("Mis consultas", "#/cuenta/consultas", "usuario", "usuario") +
+                "</div>" +
+              "</div>" +
 
               '<hr class="sm-divider">' +
 
@@ -1608,7 +2000,7 @@
               '<div class="sm-row">' +
                 nodeLink("Panel de Instructor", "#/instructor/novedades", "instructor", "instructor") +
                 '<div class="sm-children">' +
-                  nodeLink("Cargar novedades y galería", "#/instructor/novedades", "instructor", "instructor") +
+                  nodeLink("Cargar novedades", "#/instructor/novedades", "instructor", "instructor") +
                   nodeLink("Actualizar clima y campo", "#/instructor/clima", "instructor", "instructor") +
                   nodeLink("Subir manuales y avisos", "#/instructor/manuales", "instructor", "instructor") +
                 "</div>" +
@@ -1622,6 +2014,7 @@
                   nodeLink("Usuarios y roles", "#/admin/usuarios", "admin", "admin") +
                   nodeLink("Gestión de contenido", "#/admin/contenido", "admin", "admin") +
                   nodeLink("Consultas recibidas", "#/admin/consultas", "admin", "admin") +
+                  nodeLink("Consultas de usuarios", "#/admin/consultas-usuarios", "admin", "admin") +
                   nodeLink("Métricas y uso del hosting", "#/admin/metricas", "admin", "admin") +
                   nodeLink("Parámetros generales", "#/admin/parametros", "admin", "admin") +
                 "</div>" +
@@ -1635,6 +2028,7 @@
 
           '<div class="sm-legend" aria-label="Leyenda de niveles de acceso">' +
             '<span class="sm-legend__item"><span class="sm-swatch sm-swatch--public"></span> Acceso p&uacute;blico</span>' +
+            '<span class="sm-legend__item"><span class="sm-swatch sm-swatch--usuario"></span> Rol Usuario</span>' +
             '<span class="sm-legend__item"><span class="sm-swatch sm-swatch--socio"></span> Rol Alumno / Socio</span>' +
             '<span class="sm-legend__item"><span class="sm-swatch sm-swatch--instructor"></span> Rol Instructor / Colaborador (opcional)</span>' +
             '<span class="sm-legend__item"><span class="sm-swatch sm-swatch--admin"></span> Rol Administrador</span>' +
@@ -1649,6 +2043,7 @@
      ------------------------------------------------------------------------ */
   const ROUTES = {
     "#/inicio": { nav: "inicio", render: pageInicio },
+    "#/novedades": { nav: "inicio", render: pageNovedades },
     "#/vuelos/bautismo": { nav: "vuelos", render: pageVuelosBautismo },
     "#/vuelos/cursos": { nav: "vuelos", render: pageVuelosCursos },
     "#/vuelos/asociarse": { nav: "vuelos", render: pageVuelosAsociarse },
@@ -1656,6 +2051,9 @@
     "#/contacto": { nav: "contacto", render: pageContacto },
     "#/tienda": { nav: "tienda", render: pageTienda },
     "#/login": { nav: "login", render: pageLogin },
+    "#/registro": { nav: "registro", render: pageRegistro },
+    "#/cuenta": { nav: "cuenta", render: pageUsuarioCuenta },
+    "#/cuenta/consultas": { nav: "cuenta", render: pageUsuarioConsultas },
     "#/socios/comunicados": { nav: "socios", render: pageSociosComunicados },
     "#/socios/manuales": { nav: "socios", render: pageSociosManuales },
     "#/socios/reglamentos": { nav: "socios", render: pageSociosReglamentos },
@@ -1666,6 +2064,7 @@
     "#/admin/usuarios": { nav: "admin", render: pageAdminUsuarios },
     "#/admin/contenido": { nav: "admin", render: pageAdminContenido },
     "#/admin/consultas": { nav: "admin", render: pageAdminConsultas },
+    "#/admin/consultas-usuarios": { nav: "admin", render: pageAdminConsultasUsuarios },
     "#/admin/metricas": { nav: "admin", render: pageAdminMetricas },
     "#/admin/parametros": { nav: "admin", render: pageAdminParametros },
     "#/mapa": { nav: "mapa", render: pageMapa }
@@ -1727,6 +2126,7 @@
               '<li><a href="#/mapa">Mapa del sitio</a></li>' +
               '<li><a href="#/clima">Clima y estado del campo</a></li>' +
               '<li><a href="#/login">Ingresar al sector privado</a></li>' +
+              '<li><a href="#/registro">Registrarse</a></li>' +
             "</ul>" +
           "</div>" +
         "</div>" +
@@ -1768,11 +2168,14 @@
     const navAuth = document.getElementById("nav-auth");
     if (navAuth) {
       if (state.role === "visitor") {
-        navAuth.innerHTML = '<a href="#/login" class="btn btn--sm btn--primary">Ingresar</a>';
+        navAuth.innerHTML =
+          '<a href="#/registro" class="btn btn--sm">Registrarse</a>' +
+          '<a href="#/login" class="btn btn--sm btn--primary">Ingresar</a>';
       } else {
         const rm = ROLE_META[state.role];
+        const activeUser = getActiveUser();
         navAuth.innerHTML =
-          '<span class="user-chip"><span>' + escapeHtml(rm.shortLabel) + ':</span> <strong>' + escapeHtml(rm.userName) + "</strong></span>" +
+          '<span class="user-chip"><span>' + escapeHtml(rm.shortLabel) + ':</span> <strong>' + escapeHtml(activeUser.name) + "</strong></span>" +
           '<button type="button" class="btn btn--sm" id="logout-btn">Salir</button>';
       }
     }
@@ -1788,6 +2191,10 @@
         strip.hidden = false;
         const links = [];
         links.push('<span class="private-nav-strip__label">Sectores habilitados:</span>');
+        if (state.role === "usuario") {
+          links.push('<a href="#/cuenta" class="private-link private-link--usuario' + (route === "#/cuenta" ? " is-active" : "") + '">Mi cuenta</a>');
+          links.push('<a href="#/cuenta/consultas" class="private-link private-link--usuario' + (route === "#/cuenta/consultas" ? " is-active" : "") + '">Mis consultas</a>');
+        }
         if (roleHasAccess("socio")) {
           links.push('<a href="#/socios/comunicados" class="private-link private-link--socio' + (meta.nav === "socios" ? " is-active" : "") + '">Sector Socios y Alumnos</a>');
         }
@@ -1841,6 +2248,7 @@
     // Role switcher in prototype bar
     const roleBtn = e.target.closest(".role-btn");
     if (roleBtn) {
+      state.loggedInUser = null;
       setRole(roleBtn.getAttribute("data-role"));
       renderCurrentRoute(false);
       return;
@@ -1875,6 +2283,7 @@
 
     // Logout
     if (e.target.closest("#logout-btn")) {
+      state.loggedInUser = null;
       setRole("visitor", true);
       showToast("Sesión cerrada.");
       renderCurrentRoute(false);
@@ -1951,6 +2360,49 @@
       return;
     }
 
+    // Noticeboard carousel arrows (Inicio)
+    if (e.target.closest("[data-news-prev]")) {
+      state.newsOffset = Math.max(0, state.newsOffset - 1);
+      renderCurrentRoute(false);
+      return;
+    }
+
+    if (e.target.closest("[data-news-next]")) {
+      const maxOffset = Math.max(0, state.news.length - 3);
+      state.newsOffset = Math.min(maxOffset, state.newsOffset + 1);
+      renderCurrentRoute(false);
+      return;
+    }
+
+    // Delete news item from noticeboard (Instructor / Admin)
+    const delNewsBtn = e.target.closest("[data-delete-news]");
+    if (delNewsBtn) {
+      if (!roleHasAccess("instructor")) return;
+      const nid = parseInt(delNewsBtn.getAttribute("data-delete-news"), 10);
+      state.news = state.news.filter(function (n) { return n.id !== nid; });
+      state.newsOffset = Math.min(state.newsOffset, Math.max(0, state.news.length - 3));
+      showToast("Novedad quitada de la cartelera.");
+      renderCurrentRoute(false);
+      return;
+    }
+
+    // Toggle field open/closed (Admin only)
+    if (e.target.closest("[data-toggle-field-open]")) {
+      if (!roleHasAccess("admin")) {
+        showToast("Solo Administración puede cambiar el estado del campo.");
+        return;
+      }
+      const nextOpen = !state.fieldOpen.isOpen;
+      state.fieldOpen.isOpen = nextOpen;
+      state.fieldOpen.updatedAt = formatNow();
+      if (state.fieldOpen.note === "Predio disponible para actividad." || state.fieldOpen.note === "Predio cerrado por el momento.") {
+        state.fieldOpen.note = nextOpen ? "Predio disponible para actividad." : "Predio cerrado por el momento.";
+      }
+      showToast(nextOpen ? "Campo marcado como ABIERTO." : "Campo marcado como CERRADO.");
+      renderCurrentRoute(false);
+      return;
+    }
+
     // Toggle optional store
     if (e.target.closest("#toggle-store-btn")) {
       state.showStore = !state.showStore;
@@ -1967,6 +2419,34 @@
       if (iq) {
         iq.status = iq.status === "Respondida" ? "Pendiente" : "Respondida";
         showToast("Consulta marcada como: " + iq.status);
+        renderCurrentRoute(false);
+      }
+      return;
+    }
+
+    // Admin user inquiry reply / status actions
+    const replyUserIqBtn = e.target.closest("[data-reply-user-inquiry]");
+    if (replyUserIqBtn) {
+      if (!roleHasAccess("admin")) return;
+      state.activeReplyInquiryId = parseInt(replyUserIqBtn.getAttribute("data-reply-user-inquiry"), 10);
+      renderCurrentRoute(false);
+      return;
+    }
+
+    if (e.target.closest("#close-reply-editor")) {
+      state.activeReplyInquiryId = null;
+      renderCurrentRoute(false);
+      return;
+    }
+
+    const toggleUserIqBtn = e.target.closest("[data-toggle-user-inquiry]");
+    if (toggleUserIqBtn) {
+      if (!roleHasAccess("admin")) return;
+      const iqId = parseInt(toggleUserIqBtn.getAttribute("data-toggle-user-inquiry"), 10);
+      const iq = state.userInquiries.find(function (item) { return item.id === iqId; });
+      if (iq) {
+        iq.status = iq.status === "Respondida" ? "Pendiente" : "Respondida";
+        showToast("Consulta de usuario marcada como: " + iq.status);
         renderCurrentRoute(false);
       }
       return;
@@ -2006,6 +2486,13 @@
       return;
     }
 
+    // Admin user inquiry status filter
+    if (e.target.id === "user-inquiry-status-filter") {
+      state.userInquiryFilter.status = e.target.value;
+      renderCurrentRoute(false);
+      return;
+    }
+
     // Inline user role selector
     const roleSelect = e.target.closest("[data-user-role-id]");
     if (roleSelect) {
@@ -2013,7 +2500,11 @@
       const user = state.users.find(function (u) { return u.id === uid; });
       if (user) {
         user.role = roleSelect.value;
+        if (state.loggedInUser && state.loggedInUser.id === user.id) {
+          state.loggedInUser = user;
+        }
         showToast("Rol de " + user.name + " cambiado a: " + roleDisplayName(user.role));
+        renderCurrentRoute(false);
       }
     }
   });
@@ -2038,6 +2529,17 @@
         next.focus();
         next.setSelectionRange(next.value.length, next.value.length);
       }
+      return;
+    }
+
+    if (e.target.id === "user-inquiry-search") {
+      state.userInquiryFilter.query = e.target.value;
+      renderCurrentRoute(false);
+      const next = document.getElementById("user-inquiry-search");
+      if (next) {
+        next.focus();
+        next.setSelectionRange(next.value.length, next.value.length);
+      }
     }
   });
 
@@ -2048,26 +2550,151 @@
     if (form.id === "contact-form") {
       e.preventDefault();
       const fd = new FormData(form);
+      const name = String(fd.get("name") || "").trim();
+      const contact = String(fd.get("contact") || "").trim();
+      const subject = String(fd.get("subject") || "").trim();
+      const message = String(fd.get("message") || "").trim();
       state.inquiries.unshift({
         id: Date.now(),
         date: formatNow(),
-        name: String(fd.get("name") || "").trim(),
-        contact: String(fd.get("contact") || "").trim(),
-        subject: String(fd.get("subject") || "").trim(),
-        message: String(fd.get("message") || "").trim(),
+        name: name,
+        contact: contact,
+        subject: subject,
+        message: message,
         status: "Pendiente"
       });
+      if (state.role !== "visitor") {
+        const active = getActiveUser();
+        state.userInquiries.unshift({
+          id: Date.now() + 1,
+          date: formatNow(),
+          userName: active.name,
+          userEmail: active.email,
+          userRole: state.role,
+          subject: subject,
+          message: message,
+          status: "Pendiente",
+          reply: "",
+          repliedAt: ""
+        });
+      }
       form.reset();
       showToast("Consulta enviada. Te responderemos a la brevedad.");
+      return;
+    }
+
+    // Registered user inquiry form (#/cuenta/consultas)
+    if (form.id === "user-inquiry-form") {
+      e.preventDefault();
+      if (!roleHasAccess("usuario")) {
+        showToast("Iniciá sesión para enviar consultas.");
+        return;
+      }
+      const fd = new FormData(form);
+      const active = getActiveUser();
+      state.userInquiries.unshift({
+        id: Date.now(),
+        date: formatNow(),
+        userName: active.name,
+        userEmail: active.email,
+        userRole: state.role,
+        subject: String(fd.get("subject") || "Otra consulta").trim(),
+        message: String(fd.get("message") || "").trim(),
+        status: "Pendiente",
+        reply: "",
+        repliedAt: ""
+      });
+      showToast("Consulta enviada a Administración.");
+      renderCurrentRoute(false);
+      return;
+    }
+
+    // Admin reply to user inquiry (#/admin/consultas-usuarios)
+    if (form.id === "reply-user-inquiry-form") {
+      e.preventDefault();
+      if (!roleHasAccess("admin")) return;
+      const fd = new FormData(form);
+      const replyText = String(fd.get("reply") || "").trim();
+      const iq = state.userInquiries.find(function (item) { return item.id === state.activeReplyInquiryId; });
+      if (iq) {
+        iq.reply = replyText;
+        iq.repliedAt = formatNow();
+        iq.status = "Respondida";
+        showToast("Respuesta guardada para " + iq.userName + ".");
+      }
+      state.activeReplyInquiryId = null;
+      renderCurrentRoute(false);
       return;
     }
 
     // Login form
     if (form.id === "login-form") {
       e.preventDefault();
-      setRole("socio", true);
-      showToast("Sesión iniciada como Alumno / Socio.");
-      window.location.hash = "#/socios/comunicados";
+      const fd = new FormData(form);
+      const email = String(fd.get("email") || "").trim().toLowerCase();
+      const landingByRole = {
+        admin: "#/admin/usuarios",
+        instructor: "#/instructor/novedades",
+        socio: "#/socios/comunicados",
+        usuario: "#/cuenta"
+      };
+      const existing = state.users.find(function (u) { return u.email.toLowerCase() === email; });
+      if (existing) {
+        if (existing.status === "Suspendido") {
+          showToast("Esta cuenta está suspendida. Comunicate con Administración.");
+          return;
+        }
+        state.loggedInUser = existing;
+        setRole(existing.role, true);
+        showToast("Sesión iniciada como " + roleDisplayName(existing.role) + ".");
+        window.location.hash = landingByRole[existing.role] || "#/cuenta";
+        return;
+      }
+      state.loggedInUser = null;
+      let targetRole = "usuario";
+      if (email.includes("admin")) {
+        targetRole = "admin";
+      } else if (email.includes("instructor")) {
+        targetRole = "instructor";
+      } else if (email.includes("socio")) {
+        targetRole = "socio";
+      }
+      setRole(targetRole, true);
+      showToast("Sesión iniciada como " + roleDisplayName(targetRole) + ".");
+      window.location.hash = landingByRole[targetRole];
+      return;
+    }
+
+    // Register form
+    if (form.id === "register-form") {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const name = String(fd.get("name") || "").trim();
+      const email = String(fd.get("email") || "").trim().toLowerCase();
+      const pass = String(fd.get("password") || "");
+      const pass2 = String(fd.get("passwordConfirm") || "");
+      if (pass !== pass2) {
+        showToast("Las contraseñas no coinciden.");
+        return;
+      }
+      const duplicate = state.users.some(function (u) { return u.email.toLowerCase() === email; });
+      if (duplicate) {
+        showToast("Ya existe una cuenta registrada con ese correo.");
+        return;
+      }
+      const newUser = {
+        id: Date.now(),
+        name: name,
+        email: email,
+        role: "usuario",
+        status: "Activo",
+        joined: formatNow().split(" ")[0]
+      };
+      state.users.unshift(newUser);
+      state.loggedInUser = newUser;
+      setRole("usuario", true);
+      showToast("Cuenta creada. Sesión iniciada como Usuario.");
+      window.location.hash = "#/cuenta";
       return;
     }
 
@@ -2096,25 +2723,9 @@
         title: String(fd.get("title") || "").trim(),
         summary: String(fd.get("summary") || "").trim()
       });
-      form.reset();
-      showToast("Novedad publicada en Inicio.");
-      return;
-    }
-
-    // Instructor media form
-    if (form.id === "media-form") {
-      e.preventDefault();
-      const fd = new FormData(form);
-      const type = String(fd.get("type") || "photo");
-      const title = String(fd.get("title") || "").trim();
-      const ref = String(fd.get("ref") || "youtu.be/nuevo-ejemplo").trim();
-      if (type === "video") {
-        state.galleryVideos.unshift({ id: Date.now(), title: title, duration: "03:00", youtubeId: ref });
-      } else {
-        state.galleryPhotos.unshift({ id: state.galleryPhotos.length + 1, caption: title, date: formatNow().split(" ")[0] });
-      }
-      form.reset();
-      showToast("Recurso agregado a la galería en Inicio.");
+      state.newsOffset = 0;
+      showToast("Novedad publicada en la cartelera de Inicio.");
+      renderCurrentRoute(false);
       return;
     }
 
@@ -2122,14 +2733,14 @@
     if (form.id === "field-status-form") {
       e.preventDefault();
       const fd = new FormData(form);
-      state.fieldStatus = {
-        status: String(fd.get("status") || "HABILITADO"),
-        windNote: String(fd.get("windNote") || "").trim(),
-        message: String(fd.get("message") || "").trim(),
-        updatedAt: formatNow(),
-        updatedBy: ROLE_META[state.role].userName
+      const isOpen = String(fd.get("isOpen") || "open") === "open";
+      const note = String(fd.get("note") || "").trim();
+      state.fieldOpen = {
+        isOpen: isOpen,
+        note: note,
+        updatedAt: formatNow()
       };
-      showToast("Estado del campo actualizado en Inicio y Clima.");
+      showToast(isOpen ? "Estado del campo actualizado: ABIERTO." : "Estado del campo actualizado: CERRADO.");
       renderCurrentRoute(false);
       return;
     }
@@ -2195,6 +2806,26 @@
         showToast("Bloque «" + block.section + "» guardado.");
       }
       state.activeContentId = null;
+      renderCurrentRoute(false);
+      return;
+    }
+
+    // Admin field open/closed form
+    if (form.id === "field-open-form") {
+      e.preventDefault();
+      if (!roleHasAccess("admin")) {
+        showToast("Solo Administración puede cambiar el estado del campo.");
+        return;
+      }
+      const fd = new FormData(form);
+      const isOpen = String(fd.get("isOpen") || "open") === "open";
+      const note = String(fd.get("note") || "").trim();
+      state.fieldOpen = {
+        isOpen: isOpen,
+        note: note,
+        updatedAt: formatNow()
+      };
+      showToast(isOpen ? "Estado actualizado: ABIERTO." : "Estado actualizado: CERRADO.");
       renderCurrentRoute(false);
       return;
     }
