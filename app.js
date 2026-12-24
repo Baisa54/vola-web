@@ -19,6 +19,7 @@
       shortLabel: "Usuario",
       userName: "Camila Ruiz",
       userEmail: "camila.ruiz@correo.com",
+      userPhone: "+54 9 11 5555-0102",
       rank: 1
     },
     socio: {
@@ -27,6 +28,7 @@
       shortLabel: "Socio",
       userName: "Lucas Fernández",
       userEmail: "lucas.fernandez@correo.com",
+      userPhone: "+54 9 11 5555-0199",
       rank: 2
     },
     instructor: {
@@ -35,6 +37,7 @@
       shortLabel: "Instructor",
       userName: "Martín Gómez",
       userEmail: "martin.gomez@correo.com",
+      userPhone: "+54 9 11 5555-0140",
       rank: 3
     },
     admin: {
@@ -43,6 +46,7 @@
       shortLabel: "Admin",
       userName: "Pely",
       userEmail: "admin@vola-adma.com.ar",
+      userPhone: "+54 9 11 6515-3131",
       rank: 4
     }
   };
@@ -75,6 +79,10 @@
     userFilter: { query: "", role: "all", status: "all" },
     userInquiryFilter: { query: "", status: "all" },
     activeReplyInquiryId: null,
+    editingRoleUserId: null,
+    metricsPeriod: "30d",
+    metricsTab: "overview",
+    pendingManualFile: null,
     siteParams: {
       predio: "Aeródromo General Rodríguez — Ruta 6 y Arroyo La Choza, Hangar 6 (Oeste)",
       ciudad: "General Rodríguez, Provincia de Buenos Aires (CP B1748 · ICAO GEZ)",
@@ -107,6 +115,10 @@
       lastError: "",
       lastManualRefreshAt: 0,
       windyLayer: "wind",
+      mapHourIdx: 0,
+      mapPlaying: false,
+      radarFrame: null,
+      radarFetchedAt: 0,
       health: {
         attempts: 0,
         fallbacks: 0,
@@ -230,39 +242,19 @@
       { id: 4, code: "FRM-02", title: "Autorización de vuelo bautismo para menores de edad", updated: "08/2026", format: "PDF (290 KB)" }
     ],
     users: [
-      { id: 1, name: "Pely", email: "admin@vola-adma.com.ar", role: "admin", status: "Activo", joined: "01/03/2024" },
-      { id: 2, name: "Martín Gómez", email: "martin.gomez@correo.com", role: "instructor", status: "Activo", joined: "15/04/2024" },
-      { id: 3, name: "Lucas Fernández", email: "lucas.fernandez@correo.com", role: "socio", status: "Activo", joined: "20/08/2025" },
-      { id: 4, name: "Sofía Morales", email: "sofia.morales@correo.com", role: "usuario", status: "Pendiente", joined: "19/12/2026" },
-      { id: 5, name: "Diego Herrera", email: "diego.herrera@correo.com", role: "socio", status: "Activo", joined: "09/01/2025" },
-      { id: 6, name: "Camila Ruiz", email: "camila.ruiz@correo.com", role: "usuario", status: "Activo", joined: "21/12/2026" },
-      { id: 7, name: "Raúl Paredes", email: "raul.paredes@correo.com", role: "socio", status: "Suspendido", joined: "12/06/2023" }
+      { id: 1, name: "Pely", email: "admin@vola-adma.com.ar", role: "admin", requestedRole: null, status: "Activo", joined: "01/03/2024" },
+      { id: 2, name: "Martín Gómez", email: "martin.gomez@correo.com", role: "instructor", requestedRole: null, status: "Activo", joined: "15/04/2024" },
+      { id: 3, name: "Lucas Fernández", email: "lucas.fernandez@correo.com", role: "socio", requestedRole: null, status: "Activo", joined: "20/08/2025" },
+      { id: 4, name: "Sofía Morales", email: "sofia.morales@correo.com", role: "usuario", requestedRole: "socio", status: "Activo", joined: "19/12/2026" },
+      { id: 5, name: "Diego Herrera", email: "diego.herrera@correo.com", role: "socio", requestedRole: null, status: "Activo", joined: "09/01/2025" },
+      { id: 6, name: "Camila Ruiz", email: "camila.ruiz@correo.com", role: "usuario", requestedRole: null, status: "Activo", joined: "21/12/2026" },
+      { id: 7, name: "Raúl Paredes", email: "raul.paredes@correo.com", role: "socio", requestedRole: null, status: "Suspendido", joined: "12/06/2023" }
     ],
     contentBlocks: [
       { id: "inicio", section: "Inicio", title: "Cartelera de novedades, presentación, quiénes somos y ubicación", updated: "22/12/2026", status: "Publicado", body: "Página principal unificada con cartelera de novedades arriba, historia, autoridades, instructores y ubicación del predio." },
       { id: "cursos", section: "Vuelos y Cursos", title: "Requisitos y temarios de piloto", updated: "05/12/2026", status: "Publicado", body: "Detalle de vuelos bautismo, curso inicial, adaptación y pasos para asociarse." },
       { id: "faq", section: "FAQ y Contacto", title: "Preguntas frecuentes", updated: "01/12/2026", status: "Publicado", body: "Respuestas sobre edad, peso, indumentaria, reprogramación y pagos externos." },
       { id: "tienda", section: "Tienda", title: "Catálogo opcional de equipamiento", updated: "15/11/2026", status: "Opcional", body: "Muestra productos sin carrito ni tarjeta; deriva a WhatsApp o link externo." }
-    ],
-    inquiries: [
-      {
-        id: 1,
-        date: "21/12/2026 17:40",
-        name: "Camila Ruiz",
-        contact: "camila.r@correo.com / 11-5555-0102",
-        subject: "Vuelo bautismo",
-        message: "Hola, quería consultar disponibilidad para un vuelo bautismo el primer finde de enero.",
-        status: "Pendiente"
-      },
-      {
-        id: 2,
-        date: "19/12/2026 11:20",
-        name: "Federico Acosta",
-        contact: "11-4444-8821",
-        subject: "Curso de piloto inicial",
-        message: "Tengo 28 años y quisiera saber duración del curso y si incluyen el equipo durante la práctica.",
-        status: "Respondida"
-      }
     ],
     userInquiries: [
       {
@@ -416,7 +408,155 @@
       storageLimitMb: 1024,
       bandwidthUsedGb: 0.9,
       bandwidthLimitGb: 5,
-      lastHeartbeat: "Hace 2 horas (sin riesgo de pausa por inactividad de 7 días)"
+      lastHeartbeat: "Hace 2 horas (sin riesgo de pausa por inactividad de 7 días)",
+      periods: {
+        "7d": {
+          label: "Últimos 7 días",
+          visits: 342,
+          prevVisits: 295,
+          uniqueVisitors: 268,
+          newSignups: 4,
+          activeUsersRatio: 71,
+          logins: 64,
+          whatsappClicks: 19,
+          whatsappBreakdown: [
+            { label: "Vuelos bautismo", count: 10 },
+            { label: "Curso de piloto inicial", count: 5 },
+            { label: "Cómo asociarse", count: 2 },
+            { label: "Contacto general", count: 2 }
+          ],
+          fichaDownloads: 9,
+          avgResponseHours: "3.2 hs",
+          funnel: [
+            { step: "Visitantes únicos", value: 268 },
+            { step: "Visitaron Vuelos / Cursos", value: 112 },
+            { step: "Clic en WhatsApp o Consulta", value: 27 },
+            { step: "Registrados en la web", value: 4 }
+          ],
+          topPages: [
+            { page: "Inicio (Cartelera + Estado del campo)", path: "#/inicio", views: 198, share: 34, avgTime: "1:45" },
+            { page: "Clima y Windy en vivo", path: "#/clima", views: 146, share: 25, avgTime: "3:10" },
+            { page: "Vuelos bautismo", path: "#/vuelos/bautismo", views: 94, share: 16, avgTime: "2:22" },
+            { page: "Curso de piloto", path: "#/vuelos/cursos", views: 68, share: 12, avgTime: "2:40" },
+            { page: "FAQ y Contacto", path: "#/contacto", views: 44, share: 8, avgTime: "1:50" },
+            { page: "Ficha general del club", path: "#/ficha", views: 29, share: 5, avgTime: "1:20" }
+          ],
+          sources: [
+            { label: "Instagram", pct: 41, cls: "dark" },
+            { label: "Google / Orgánico", pct: 29, cls: "mid" },
+            { label: "WhatsApp / Directo", pct: 22, cls: "light" },
+            { label: "Facebook", pct: 8, cls: "pale" }
+          ],
+          devices: [
+            { label: "Celular", pct: 74, cls: "dark" },
+            { label: "Computadora", pct: 23, cls: "mid" },
+            { label: "Tablet", pct: 3, cls: "light" }
+          ],
+          peakHours: "Sáb y Dom · 07:30 a 10:30 hs (chequeo de clima y estado del campo)"
+        },
+        "30d": {
+          label: "Últimos 30 días",
+          visits: 1240,
+          prevVisits: 980,
+          uniqueVisitors: 892,
+          newSignups: 14,
+          activeUsersRatio: 68,
+          logins: 238,
+          whatsappClicks: 74,
+          whatsappBreakdown: [
+            { label: "Vuelos bautismo", count: 38 },
+            { label: "Curso de piloto inicial", count: 21 },
+            { label: "Cómo asociarse", count: 9 },
+            { label: "Contacto general", count: 6 }
+          ],
+          fichaDownloads: 34,
+          avgResponseHours: "4.5 hs",
+          funnel: [
+            { step: "Visitantes únicos", value: 892 },
+            { step: "Visitaron Vuelos / Cursos", value: 406 },
+            { step: "Clic en WhatsApp o Consulta", value: 98 },
+            { step: "Registrados en la web", value: 14 }
+          ],
+          topPages: [
+            { page: "Inicio (Cartelera + Estado del campo)", path: "#/inicio", views: 718, share: 33, avgTime: "1:52" },
+            { page: "Clima y Windy en vivo", path: "#/clima", views: 540, share: 25, avgTime: "3:24" },
+            { page: "Vuelos bautismo", path: "#/vuelos/bautismo", views: 368, share: 17, avgTime: "2:35" },
+            { page: "Curso de piloto", path: "#/vuelos/cursos", views: 252, share: 12, avgTime: "2:58" },
+            { page: "FAQ y Contacto", path: "#/contacto", views: 168, share: 8, avgTime: "1:48" },
+            { page: "Ficha general del club", path: "#/ficha", views: 109, share: 5, avgTime: "1:31" }
+          ],
+          sources: [
+            { label: "Instagram", pct: 39, cls: "dark" },
+            { label: "Google / Orgánico", pct: 31, cls: "mid" },
+            { label: "WhatsApp / Directo", pct: 21, cls: "light" },
+            { label: "Facebook", pct: 9, cls: "pale" }
+          ],
+          devices: [
+            { label: "Celular", pct: 72, cls: "dark" },
+            { label: "Computadora", pct: 24, cls: "mid" },
+            { label: "Tablet", pct: 4, cls: "light" }
+          ],
+          peakHours: "Vie 19:00 hs y Sáb–Dom 07:30 a 10:30 hs"
+        },
+        "90d": {
+          label: "Últimos 90 días",
+          visits: 3180,
+          prevVisits: 2460,
+          uniqueVisitors: 2210,
+          newSignups: 38,
+          activeUsersRatio: 64,
+          logins: 645,
+          whatsappClicks: 206,
+          whatsappBreakdown: [
+            { label: "Vuelos bautismo", count: 104 },
+            { label: "Curso de piloto inicial", count: 59 },
+            { label: "Cómo asociarse", count: 26 },
+            { label: "Contacto general", count: 17 }
+          ],
+          fichaDownloads: 96,
+          avgResponseHours: "5.1 hs",
+          funnel: [
+            { step: "Visitantes únicos", value: 2210 },
+            { step: "Visitaron Vuelos / Cursos", value: 1018 },
+            { step: "Clic en WhatsApp o Consulta", value: 248 },
+            { step: "Registrados en la web", value: 38 }
+          ],
+          topPages: [
+            { page: "Inicio (Cartelera + Estado del campo)", path: "#/inicio", views: 1840, share: 32, avgTime: "1:49" },
+            { page: "Clima y Windy en vivo", path: "#/clima", views: 1412, share: 25, avgTime: "3:18" },
+            { page: "Vuelos bautismo", path: "#/vuelos/bautismo", views: 980, share: 17, avgTime: "2:28" },
+            { page: "Curso de piloto", path: "#/vuelos/cursos", views: 675, share: 12, avgTime: "2:50" },
+            { page: "FAQ y Contacto", path: "#/contacto", views: 472, share: 8, avgTime: "1:42" },
+            { page: "Ficha general del club", path: "#/ficha", views: 312, share: 6, avgTime: "1:26" }
+          ],
+          sources: [
+            { label: "Google / Orgánico", pct: 35, cls: "dark" },
+            { label: "Instagram", pct: 34, cls: "mid" },
+            { label: "WhatsApp / Directo", pct: 22, cls: "light" },
+            { label: "Facebook", pct: 9, cls: "pale" }
+          ],
+          devices: [
+            { label: "Celular", pct: 70, cls: "dark" },
+            { label: "Computadora", pct: 26, cls: "mid" },
+            { label: "Tablet", pct: 4, cls: "light" }
+          ],
+          peakHours: "Jue–Vie tarde (planificación finde) y Sáb–Dom mañana"
+        }
+      },
+      monthlyTrend: [
+        { month: "Jul", visits: 620 },
+        { month: "Ago", visits: 710 },
+        { month: "Sep", visits: 830 },
+        { month: "Oct", visits: 920 },
+        { month: "Nov", visits: 980 },
+        { month: "Dic", visits: 1240 }
+      ],
+      topManuals: [
+        { title: "Manual del Aspirante Inicial — Módulo 1 (Teoría)", category: "PDF / Manual", views: 48 },
+        { title: "Checklist pre-vuelo motor 2T y arnés", category: "Instructivo", views: 39 },
+        { title: "Reglamento interno y cajón de vuelo (REG-01/02)", category: "Reglamento", views: 31 },
+        { title: "Video oculto: Procedimiento de aproximación estándar", category: "Video YouTube", views: 27 }
+      ]
     }
   };
 
@@ -502,8 +642,7 @@
     socios: [
       { route: "#/socios/comunicados", label: "Comunicados internos" },
       { route: "#/socios/manuales", label: "Manuales e instructivos" },
-      { route: "#/socios/reglamentos", label: "Reglamentos y documentos" },
-      { route: "#/socios/cuenta", label: "Mi cuenta" }
+      { route: "#/socios/reglamentos", label: "Reglamentos y documentos" }
     ],
     instructor: [
       { route: "#/instructor/novedades", label: "Cargar novedades" },
@@ -513,8 +652,7 @@
     admin: [
       { route: "#/admin/usuarios", label: "Usuarios y roles" },
       { route: "#/admin/contenido", label: "Gestión de contenido" },
-      { route: "#/admin/consultas", label: "Consultas recibidas" },
-      { route: "#/admin/consultas-usuarios", label: "Consultas de usuarios" },
+      { route: "#/admin/consultas", label: "Consultas" },
       { route: "#/admin/metricas", label: "Métricas y uso del hosting" },
       { route: "#/admin/ficha", label: "Ficha del club" },
       { route: "#/admin/parametros", label: "Parámetros generales" }
@@ -555,11 +693,31 @@
   }
 
   function getActiveUser() {
-    if (state.loggedInUser && state.loggedInUser.role === state.role) {
-      return { name: state.loggedInUser.name, email: state.loggedInUser.email };
-    }
     const meta = ROLE_META[state.role] || ROLE_META.visitor;
-    return { name: meta.userName, email: meta.userEmail };
+    if (state.loggedInUser && state.loggedInUser.role === state.role) {
+      return {
+        name: state.loggedInUser.name,
+        email: state.loggedInUser.email,
+        phone: state.loggedInUser.phone || meta.userPhone || ""
+      };
+    }
+    return {
+      name: meta.userName,
+      email: meta.userEmail,
+      phone: meta.userPhone || ""
+    };
+  }
+
+  function getActiveUserRecord() {
+    const activeEmail = getActiveUser().email;
+    if (!activeEmail) return null;
+    return state.users.find(function (u) { return u.email.toLowerCase() === activeEmail.toLowerCase(); }) || null;
+  }
+
+  function isCurrentAdminUser(user) {
+    if (!user || !user.email) return false;
+    const activeEmail = getActiveUser().email;
+    return Boolean(activeEmail && user.email.toLowerCase() === activeEmail.toLowerCase());
   }
 
   function roleDisplayName(roleKey) {
@@ -582,6 +740,64 @@
     const d = new Date();
     const pad = function (n) { return String(n).padStart(2, "0"); };
     return pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + d.getFullYear() + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + " hs";
+  }
+
+  function formatFileSize(bytes) {
+    if (!bytes || bytes < 1024) return (bytes || 0) + " B";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+  }
+
+  function renderManualDropzoneBody() {
+    const pf = state.pendingManualFile;
+    if (pf) {
+      return (
+        '<div class="dropzone__file">' +
+          '<div class="dropzone__file-meta">' +
+            '<span class="dropzone__file-name">' + escapeHtml(pf.name) + "</span>" +
+            '<span class="xs mono muted">' + escapeHtml(pf.sizeLabel) + "</span>" +
+          "</div>" +
+          '<button type="button" class="btn btn--sm" id="manual-file-clear">Quitar</button>' +
+        "</div>" +
+        '<span class="xs muted">Hac&eacute; clic o arrastr&aacute; otro archivo para reemplazarlo</span>'
+      );
+    }
+    return (
+      '<span class="dropzone__icon" aria-hidden="true">' +
+        '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>' +
+          '<polyline points="17 8 12 3 7 8"></polyline>' +
+          '<line x1="12" y1="3" x2="12" y2="15"></line>' +
+        "</svg>" +
+      "</span>" +
+      '<strong class="small">Arrastr&aacute; tu archivo ac&aacute; o hac&eacute; clic para elegir</strong>' +
+      '<span class="xs muted">PDF, Word, presentaciones o im&aacute;genes</span>'
+    );
+  }
+
+  function applyManualFile(file) {
+    if (!file) return;
+    const url = window.URL && window.URL.createObjectURL ? window.URL.createObjectURL(file) : "";
+    const sizeLabel = formatFileSize(file.size);
+    state.pendingManualFile = {
+      name: file.name,
+      sizeBytes: file.size,
+      sizeLabel: sizeLabel,
+      url: url
+    };
+    const dropzoneBody = document.getElementById("manual-dropzone-body");
+    if (dropzoneBody) {
+      dropzoneBody.innerHTML = renderManualDropzoneBody();
+    }
+    const titleInput = document.getElementById("mn-title");
+    if (titleInput && !titleInput.value.trim()) {
+      titleInput.value = file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim();
+    }
+    const sizeInput = document.getElementById("mn-size");
+    if (sizeInput) {
+      sizeInput.value = sizeLabel;
+    }
+    showToast("Archivo seleccionado: " + file.name);
   }
 
   function getActiveLabels(mapObj, catalog) {
@@ -1238,7 +1454,10 @@
         windGusts10m: g10,
         windDir10m: safeNum(h.wind_direction_10m && h.wind_direction_10m[i]),
         windSpeed80m: w80,
+        windDir80m: h.wind_direction_80m ? safeNum(h.wind_direction_80m[i]) : null,
         windSpeed925hPa: w925,
+        windDir925hPa: h.wind_direction_925hPa ? safeNum(h.wind_direction_925hPa[i]) : null,
+        cloudCover: h.cloud_cover ? safeNum(h.cloud_cover[i]) : null,
         cloudCoverLow: h.cloud_cover_low ? safeNum(h.cloud_cover_low[i]) : null,
         precipitation: rain,
         precipProb: prob,
@@ -1811,6 +2030,7 @@
      ------------------------------------------------------------------------ */
   const MAP_DEFAULT = { zoom: 14, centerLat: -34.6660, centerLon: -59.0315 };
   let mapDragCleanup = null;
+  let weatherMapCleanup = null;
 
   function parseLatLon(str) {
     if (!str) return null;
@@ -2208,7 +2428,6 @@
           badgeHtml +
         "</div>" +
         "<h1>" + escapeHtml(opts.title) + "</h1>" +
-        (opts.desc ? '<p class="page-header__desc">' + escapeHtml(opts.desc) + "</p>" : "") +
       "</section>" +
       subnavHtml
     );
@@ -2303,8 +2522,14 @@
   /* ------------------------------------------------------------------------
      Page Renderers (All 21 routes from sitemap_vola.png + #/mapa)
      ------------------------------------------------------------------------ */
+  function getNewsPerView() {
+    if (window.innerWidth <= 640) return 1;
+    if (window.innerWidth <= 960) return 2;
+    return 3;
+  }
+
   function pageInicio() {
-    const perView = 3;
+    const perView = getNewsPerView();
     const totalNews = state.news.length;
     const maxOffset = Math.max(0, totalNews - perView);
     if (state.newsOffset > maxOffset) state.newsOffset = maxOffset;
@@ -2312,6 +2537,9 @@
     const visibleNews = state.news.slice(state.newsOffset, state.newsOffset + perView);
     const rangeStart = totalNews === 0 ? 0 : state.newsOffset + 1;
     const rangeEnd = Math.min(totalNews, state.newsOffset + perView);
+    const counterText = perView === 1
+      ? rangeStart + " / " + totalNews
+      : rangeStart + "&ndash;" + rangeEnd + " de " + totalNews;
 
     return (
       '<div class="container">' +
@@ -2320,15 +2548,19 @@
             '<h2 class="noticeboard__title">Cartelera de novedades (' + totalNews + ")</h2>" +
             '<div class="noticeboard__controls">' +
               (totalNews > 0
-                ? '<span class="noticeboard__counter">' + rangeStart + "&ndash;" + rangeEnd + " de " + totalNews + "</span>" +
-                  '<div class="noticeboard__nav" role="group" aria-label="Desplazar novedades">' +
-                    '<button type="button" class="noticeboard__arrow" data-news-prev aria-label="Novedad anterior"' + (state.newsOffset <= 0 ? " disabled" : "") + '>&#8249;</button>' +
-                    '<button type="button" class="noticeboard__arrow" data-news-next aria-label="Siguiente novedad"' + (state.newsOffset >= maxOffset ? " disabled" : "") + '>&#8250;</button>' +
+                ? '<div class="noticeboard__pager">' +
+                    '<span class="noticeboard__counter">' + counterText + "</span>" +
+                    '<div class="noticeboard__nav" role="group" aria-label="Desplazar novedades">' +
+                      '<button type="button" class="noticeboard__arrow" data-news-prev aria-label="Novedad anterior"' + (state.newsOffset <= 0 ? " disabled" : "") + '>&#8249;</button>' +
+                      '<button type="button" class="noticeboard__arrow" data-news-next aria-label="Siguiente novedad"' + (state.newsOffset >= maxOffset ? " disabled" : "") + '>&#8250;</button>' +
+                    "</div>" +
                   "</div>"
                 : ""
               ) +
-              '<a href="#/novedades" class="noticeboard__link">Ver todo</a>' +
-              (roleHasAccess("instructor") ? '<a href="#/instructor/novedades" class="noticeboard__link">+ Cargar novedad</a>' : "") +
+              '<div class="noticeboard__links">' +
+                '<a href="#/novedades" class="noticeboard__link">Ver todo</a>' +
+                (roleHasAccess("instructor") ? '<a href="#/instructor/novedades" class="noticeboard__link">+ Cargar</a>' : "") +
+              "</div>" +
             "</div>" +
           "</div>" +
           '<div class="noticeboard__grid">' +
@@ -2701,7 +2933,7 @@
         renderPageHeader({
           crumbs: [{ label: "Inicio", href: "#/inicio" }, { label: "Vuelos y Cursos" }, { label: "Curso de piloto (inicial / adaptación)" }],
           level: "public",
-          title: "Curso de piloto (inicial / adaptaci&oacute;n)",
+          title: "Curso de piloto (inicial / adaptación)",
           desc: "Formación teórica y práctica para nuevos pilotos y adaptación desde otras disciplinas de vuelo.",
           route: "#/vuelos/cursos"
         }) +
@@ -2757,7 +2989,7 @@
         renderPageHeader({
           crumbs: [{ label: "Inicio", href: "#/inicio" }, { label: "Vuelos y Cursos" }, { label: "Cómo asociarse" }],
           level: "public",
-          title: "C&oacute;mo asociarse",
+          title: "Cómo asociarse",
           desc: "Pasos simples para integrarse a la sub-comisión y obtener cuenta personal al sector privado.",
           route: "#/vuelos/asociarse"
         }) +
@@ -2793,12 +3025,33 @@
           "</section>" +
           '<section class="panel panel--muted">' +
             '<h3>¿Quer&eacute;s iniciar el tr&aacute;mite?</h3>' +
-            '<p class="small muted">Escrib&iacute;nos desde la secci&oacute;n de contacto o cre&aacute; tu cuenta para ir avanzando con el alta.</p>' +
-            '<div class="btn-row">' +
-              '<a href="#/registro" class="btn btn--primary">Registrarse</a>' +
-              '<a href="#/contacto" class="btn">Enviar consulta</a>' +
-              '<a href="#/login" class="btn">Ya tengo cuenta</a>' +
-            "</div>" +
+            (state.role === "usuario"
+              ? (function () {
+                  const rec = getActiveUserRecord();
+                  if (rec && rec.requestedRole) {
+                    return (
+                      '<div class="notice small">Solicitud enviada: pediste pasar a rol <strong>' + escapeHtml(roleDisplayName(rec.requestedRole)) + '</strong> (pendiente de aprobaci&oacute;n por Administraci&oacute;n).</div>' +
+                      '<div class="btn-row">' +
+                        '<a href="#/cuenta/consultas" class="btn btn--primary">Mis consultas</a>' +
+                        '<a href="#/contacto" class="btn">Enviar consulta</a>' +
+                      "</div>"
+                    );
+                  }
+                  return (
+                    '<p class="small muted">Ya ten&eacute;s cuenta de <strong>Usuario</strong>. Pod&eacute;s solicitar pasar a <strong>Alumno / Socio</strong> para que Administraci&oacute;n apruebe tu alta.</p>' +
+                    '<div class="btn-row">' +
+                      '<button type="button" class="btn btn--primary" data-request-role="socio">Solicitar ser Alumno / Socio</button>' +
+                      '<a href="#/contacto" class="btn">Enviar consulta</a>' +
+                    "</div>"
+                  );
+                })()
+              : '<p class="small muted">Escrib&iacute;nos desde la secci&oacute;n de contacto o cre&aacute; tu cuenta para ir avanzando con el alta.</p>' +
+                '<div class="btn-row">' +
+                  '<a href="#/registro" class="btn btn--primary">Registrarse</a>' +
+                  '<a href="#/contacto" class="btn">Enviar consulta</a>' +
+                  '<a href="#/login" class="btn">Ya tengo cuenta</a>' +
+                "</div>"
+            ) +
           "</section>" +
         "</div>" +
       "</div>"
@@ -2818,17 +3071,625 @@
     return WINDY_LAYERS.find(function (l) { return l.key === key; }) || WINDY_LAYERS[0];
   }
 
-  function buildWindyEmbedUrl(layer) {
+  function buildWindyExternalUrl(layer) {
     return (
-      "https://embed.windy.com/embed2.html" +
-      "?lat=-34.668&lon=-59.028" +
-      "&detailLat=-34.668&detailLon=-59.028" +
-      "&zoom=" + layer.zoom +
-      "&level=" + encodeURIComponent(layer.level) +
-      "&overlay=" + encodeURIComponent(layer.overlay) +
-      "&product=ecmwf&menu=&message=&marker=true&calendar=now&pressure=" +
-      "&type=map&location=coordinates&detail=&metricWind=km%2Fh&metricTemp=%C2%B0C&radarRange=-1"
+      "https://www.windy.com/-34.668/-59.028?" +
+      encodeURIComponent(layer.overlay) +
+      ",-34.668,-59.028," +
+      layer.zoom
     );
+  }
+
+  let radarFetchPromise = null;
+  async function fetchRainViewerFrame() {
+    const now = Date.now();
+    if (state.weather.radarFrame && (now - state.weather.radarFetchedAt) < 10 * 60 * 1000) {
+      return state.weather.radarFrame;
+    }
+    if (radarFetchPromise) return radarFetchPromise;
+    radarFetchPromise = (async function () {
+      try {
+        const json = await fetchWithTimeout("https://api.rainviewer.com/public/weather-maps.json", {}, 5000);
+        const past = json && json.radar && Array.isArray(json.radar.past) ? json.radar.past : [];
+        if (past.length > 0 && json.host) {
+          const latest = past[past.length - 1];
+          state.weather.radarFrame = {
+            host: String(json.host),
+            path: String(latest.path),
+            time: latest.time
+          };
+          state.weather.radarFetchedAt = Date.now();
+          if (getCurrentRoute() === "#/clima" && state.weather.windyLayer === "rain") {
+            mountWeatherMap();
+          }
+          return state.weather.radarFrame;
+        }
+      } catch (e) {
+        // Sin radar disponible: se muestran anillos de distancia + datos Open-Meteo
+      } finally {
+        radarFetchPromise = null;
+      }
+      return null;
+    })();
+    return radarFetchPromise;
+  }
+
+  function getWeatherMapSnapshot(hourIdx) {
+    const data = state.weather && state.weather.data;
+    if (!data) {
+      return {
+        label: "Cargando...",
+        totalHours: 1,
+        idx: 0,
+        snap: null
+      };
+    }
+    const hourly = Array.isArray(data.hourly) ? data.hourly : [];
+    const cur = data.current || {};
+    const maxIdx = Math.max(0, hourly.length - 1);
+    const idx = Math.max(0, Math.min(maxIdx, Number(hourIdx) || 0));
+    if (idx > 0 && hourly[idx]) {
+      const h = hourly[idx];
+      return {
+        label: "+" + idx + " h · " + h.timeLabel,
+        totalHours: hourly.length,
+        idx: idx,
+        snap: {
+          windSpeed10m: h.windSpeed10m !== null && h.windSpeed10m !== undefined ? h.windSpeed10m : cur.windSpeed10m,
+          windGusts10m: h.windGusts10m !== null && h.windGusts10m !== undefined ? h.windGusts10m : cur.windGusts10m,
+          windDir10m: h.windDir10m !== null && h.windDir10m !== undefined ? h.windDir10m : cur.windDir10m,
+          windSpeed80m: h.windSpeed80m !== null && h.windSpeed80m !== undefined ? h.windSpeed80m : cur.windSpeed80m,
+          windDir80m: h.windDir80m !== null && h.windDir80m !== undefined ? h.windDir80m : (h.windDir10m !== null && h.windDir10m !== undefined ? h.windDir10m : cur.windDir80m),
+          windSpeed925hPa: h.windSpeed925hPa !== null && h.windSpeed925hPa !== undefined ? h.windSpeed925hPa : cur.windSpeed925hPa,
+          windDir925hPa: h.windDir925hPa !== null && h.windDir925hPa !== undefined ? h.windDir925hPa : (h.windDir10m !== null && h.windDir10m !== undefined ? h.windDir10m : cur.windDir925hPa),
+          precipitation: h.precipitation !== null && h.precipitation !== undefined ? h.precipitation : 0,
+          precipProb: h.precipProb !== null && h.precipProb !== undefined ? h.precipProb : cur.precipProb,
+          cloudCoverLow: h.cloudCoverLow !== null && h.cloudCoverLow !== undefined ? h.cloudCoverLow : (h.cloudCover !== null && h.cloudCover !== undefined ? h.cloudCover : cur.cloudCoverLow),
+          cloudCover: h.cloudCover !== null && h.cloudCover !== undefined ? h.cloudCover : cur.cloudCover
+        }
+      };
+    }
+    return {
+      label: "Ahora" + (hourly[0] && hourly[0].timeLabel ? " · " + hourly[0].timeLabel : ""),
+      totalHours: Math.max(1, hourly.length),
+      idx: 0,
+      snap: cur
+    };
+  }
+
+  function formatWeatherMapLayerReadout(layer, snap) {
+    if (!snap) {
+      return {
+        primary: layer.label + " · Esperando datos...",
+        scaleLabel: "Intensidad",
+        scaleStops: ["0", "25%", "50%", "75%", "100%"],
+        speedKmh: 6,
+        dirDeg: 90,
+        intensity: 0.25,
+        rainMm: 0,
+        precipProb: 0,
+        cloudPct: 30
+      };
+    }
+    const dir10 = Number.isFinite(snap.windDir10m) ? snap.windDir10m : 90;
+    const w10 = Number.isFinite(snap.windSpeed10m) ? snap.windSpeed10m : 0;
+    const gust = Number.isFinite(snap.windGusts10m) ? snap.windGusts10m : w10;
+    const w80 = Number.isFinite(snap.windSpeed80m) ? snap.windSpeed80m : w10 * 1.15;
+    const d80 = Number.isFinite(snap.windDir80m) ? snap.windDir80m : dir10;
+    const w925 = Number.isFinite(snap.windSpeed925hPa) ? snap.windSpeed925hPa : w10 * 1.35;
+    const d925 = Number.isFinite(snap.windDir925hPa) ? snap.windDir925hPa : dir10;
+    const rain = Number.isFinite(snap.precipitation) ? snap.precipitation : 0;
+    const pProb = Number.isFinite(snap.precipProb) ? snap.precipProb : 0;
+    const cLow = Number.isFinite(snap.cloudCoverLow) ? snap.cloudCoverLow : (Number.isFinite(snap.cloudCover) ? snap.cloudCover : 0);
+
+    if (layer.key === "gust") {
+      return {
+        primary: "Ráfagas: " + fmtNum(gust, 0, " km/h") + " " + degreesToCardinal(dir10) + " (base " + fmtNum(w10, 0, "") + ")",
+        scaleLabel: "Ráfagas (km/h)",
+        scaleStops: ["0", "15", "30", "45", "60+"],
+        speedKmh: gust,
+        dirDeg: dir10,
+        intensity: Math.min(1, gust / 60),
+        rainMm: rain,
+        precipProb: pProb,
+        cloudPct: cLow
+      };
+    }
+    if (layer.key === "wind100m") {
+      return {
+        primary: "100 m: " + fmtNum(w80, 0, " km/h") + " · " + degreesToCardinal(d80) + " (" + Math.round(d80) + "°)",
+        scaleLabel: "Viento 100 m (km/h)",
+        scaleStops: ["0", "10", "20", "35", "50+"],
+        speedKmh: w80,
+        dirDeg: d80,
+        intensity: Math.min(1, w80 / 50),
+        rainMm: rain,
+        precipProb: pProb,
+        cloudPct: cLow
+      };
+    }
+    if (layer.key === "wind950h") {
+      return {
+        primary: "600 m: " + fmtNum(w925, 0, " km/h") + " · " + degreesToCardinal(d925) + " (" + Math.round(d925) + "°)",
+        scaleLabel: "Viento 600 m (km/h)",
+        scaleStops: ["0", "15", "30", "45", "65+"],
+        speedKmh: w925,
+        dirDeg: d925,
+        intensity: Math.min(1, w925 / 65),
+        rainMm: rain,
+        precipProb: pProb,
+        cloudPct: cLow
+      };
+    }
+    if (layer.key === "rain") {
+      return {
+        primary: "Lluvia: " + fmtNum(rain, 1, " mm") + " · Prob. " + fmtNum(pProb, 0, "%"),
+        scaleLabel: "Radar / Lluvia (mm/h)",
+        scaleStops: ["0", "0.5", "2", "5", "10+"],
+        speedKmh: w10,
+        dirDeg: dir10,
+        intensity: Math.min(1, Math.max(rain / 10, pProb / 100)),
+        rainMm: rain,
+        precipProb: pProb,
+        cloudPct: cLow
+      };
+    }
+    if (layer.key === "lclouds") {
+      return {
+        primary: "Nubosidad baja: " + fmtNum(cLow, 0, "%") + " · Viento " + fmtNum(w10, 0, " km/h"),
+        scaleLabel: "Cobertura baja (%)",
+        scaleStops: ["0%", "25%", "50%", "75%", "100%"],
+        speedKmh: w10,
+        dirDeg: dir10,
+        intensity: Math.min(1, cLow / 100),
+        rainMm: rain,
+        precipProb: pProb,
+        cloudPct: cLow
+      };
+    }
+    return {
+      primary: "Superficie: " + fmtNum(w10, 0, " km/h") + " · " + degreesToCardinal(dir10) + " (" + Math.round(dir10) + "°)",
+      scaleLabel: "Viento sup. (km/h)",
+      scaleStops: ["0", "10", "20", "30", "45+"],
+      speedKmh: w10,
+      dirDeg: dir10,
+      intensity: Math.min(1, w10 / 45),
+      rainMm: rain,
+      precipProb: pProb,
+      cloudPct: cLow
+    };
+  }
+
+  function mountWeatherMap() {
+    if (weatherMapCleanup) {
+      weatherMapCleanup();
+      weatherMapCleanup = null;
+    }
+
+    const viewport = document.getElementById("weather-map-viewport");
+    const tilesEl = document.getElementById("weather-map-tiles");
+    const radarEl = document.getElementById("weather-map-radar");
+    const canvas = document.getElementById("weather-map-canvas");
+    const pillEl = document.getElementById("weather-map-pill");
+    const compassEl = document.getElementById("weather-map-compass");
+    const timeEl = document.getElementById("weather-map-time");
+    const scaleEl = document.getElementById("weather-map-scale");
+    const sliderEl = document.getElementById("weather-map-hour");
+    const playBtn = document.getElementById("weather-map-play");
+    const hudLayerEl = document.getElementById("windy-hud-layer");
+    const hudMetaEl = document.getElementById("windy-hud-meta");
+    if (!viewport || !canvas || !tilesEl) return;
+
+    const layer = getWindyLayer(state.weather.windyLayer);
+    const W = Math.max(240, viewport.clientWidth || 320);
+    const H = Math.max(200, viewport.clientHeight || 300);
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const z = layer.zoom;
+
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    canvas.style.width = W + "px";
+    canvas.style.height = H + "px";
+    const ctx = canvas.getContext && canvas.getContext("2d");
+
+    const takeoff = parseLatLon(state.clubSheet.coordDespegue) || { lat: -34.668241, lon: -59.027699 };
+    const maxTile = Math.pow(2, z);
+    const centerPx = lonLatToWorldPx(takeoff.lat, takeoff.lon, z);
+    const topLeftWx = centerPx.x - W / 2;
+    const topLeftWy = centerPx.y - H / 2;
+    const txMin = Math.floor(topLeftWx / 256);
+    const txMax = Math.floor((topLeftWx + W) / 256);
+    const tyMin = Math.max(0, Math.floor(topLeftWy / 256));
+    const tyMax = Math.min(maxTile - 1, Math.floor((topLeftWy + H) / 256));
+
+    function toScreen(lat, lon) {
+      const wp = lonLatToWorldPx(lat, lon, z);
+      return {
+        x: wp.x - centerPx.x + W / 2,
+        y: wp.y - centerPx.y + H / 2
+      };
+    }
+
+    // 1. Web Mercator Esri World Topo base tiles (grayscale, zero-iframe, watermark-free)
+    let tilesHtml = "";
+    for (let ty = tyMin; ty <= tyMax; ty++) {
+      for (let tx = txMin; tx <= txMax; tx++) {
+        const wrappedX = ((tx % maxTile) + maxTile) % maxTile;
+        const left = Math.round(tx * 256 - topLeftWx);
+        const top = Math.round(ty * 256 - topLeftWy);
+        const src = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/" + z + "/" + ty + "/" + wrappedX;
+        tilesHtml += '<img src="' + src + '" alt="" draggable="false" style="left:' + left + "px;top:" + top + 'px;" onerror="this.style.display=\'none\'">';
+      }
+    }
+    tilesEl.innerHTML = tilesHtml;
+
+    // 2. Live RainViewer Doppler radar tiles when Precipitaciones is active (capped at z=7, watermark-free)
+    if (radarEl) {
+      if (layer.key === "rain") {
+        const rf = state.weather.radarFrame;
+        if (rf && rf.host && rf.path) {
+          const radarZ = Math.min(7, z);
+          const rScale = Math.pow(2, z - radarZ);
+          const rTilePx = 256 * rScale;
+          const rMaxTile = Math.pow(2, radarZ);
+          const rTopLeftWx = topLeftWx / rScale;
+          const rTopLeftWy = topLeftWy / rScale;
+          const rTxMin = Math.floor(rTopLeftWx / 256);
+          const rTxMax = Math.floor((rTopLeftWx + W / rScale) / 256);
+          const rTyMin = Math.max(0, Math.floor(rTopLeftWy / 256));
+          const rTyMax = Math.min(rMaxTile - 1, Math.floor((rTopLeftWy + H / rScale) / 256));
+          let radarHtml = "";
+          for (let rty = rTyMin; rty <= rTyMax; rty++) {
+            for (let rtx = rTxMin; rtx <= rTxMax; rtx++) {
+              const rWrappedX = ((rtx % rMaxTile) + rMaxTile) % rMaxTile;
+              const left = Math.round(rtx * rTilePx - topLeftWx);
+              const top = Math.round(rty * rTilePx - topLeftWy);
+              const rSrc = rf.host + rf.path + "/256/" + radarZ + "/" + rWrappedX + "/" + rty + "/1/1_1.png";
+              radarHtml += '<img src="' + rSrc + '" alt="" draggable="false" style="left:' + left + "px;top:" + top + "px;width:" + rTilePx + "px;height:" + rTilePx + 'px;" onerror="this.style.display=\'none\'">';
+            }
+          }
+          radarEl.innerHTML = radarHtml;
+        } else {
+          radarEl.innerHTML = "";
+          fetchRainViewerFrame();
+        }
+      } else {
+        radarEl.innerHTML = "";
+      }
+    }
+
+    // 3. Projection data for Cajón de vuelo polygon & distance rings
+    const verts = parseCajonVertices(state.clubSheet.coordCajon);
+    const sVerts = verts.map(function (v) { return toScreen(v.lat, v.lon); });
+    let polySpan = 0;
+    if (sVerts.length >= 3) {
+      const xs = sVerts.map(function (p) { return p.x; });
+      const ys = sVerts.map(function (p) { return p.y; });
+      polySpan = Math.max(Math.max.apply(null, xs) - Math.min.apply(null, xs), Math.max.apply(null, ys) - Math.min.apply(null, ys));
+    }
+    const mPerPx = 156543.03392 * Math.cos(takeoff.lat * Math.PI / 180) / Math.pow(2, z);
+    const sTakeoff = toScreen(takeoff.lat, takeoff.lon);
+
+    let readout = null;
+    function syncUiToHour() {
+      const info = getWeatherMapSnapshot(state.weather.mapHourIdx);
+      state.weather.mapHourIdx = info.idx;
+      readout = formatWeatherMapLayerReadout(layer, info.snap);
+
+      if (pillEl) pillEl.textContent = readout.primary;
+      if (compassEl) compassEl.textContent = "N ↑ · z" + z;
+      if (timeEl) timeEl.textContent = info.label;
+      if (sliderEl) {
+        sliderEl.max = String(Math.max(0, info.totalHours - 1));
+        sliderEl.value = String(info.idx);
+        sliderEl.disabled = info.totalHours <= 1;
+      }
+      if (playBtn) {
+        playBtn.innerHTML = state.weather.mapPlaying ? "&#10074;&#10074;" : "&#9654;";
+        playBtn.setAttribute("aria-label", state.weather.mapPlaying ? "Pausar pronóstico" : "Reproducir pronóstico por hora");
+      }
+      if (scaleEl) {
+        const stopsHtml = readout.scaleStops.map(function (s) { return "<span>" + escapeHtml(s) + "</span>"; }).join("");
+        scaleEl.innerHTML =
+          '<span class="weather-map__scale-label">' + escapeHtml(readout.scaleLabel) + "</span>" +
+          '<span class="weather-map__scale-bar" aria-hidden="true"></span>' +
+          '<span class="weather-map__scale-stops">' + stopsHtml + "</span>";
+      }
+      if (hudLayerEl) hudLayerEl.textContent = "Capa activa: " + layer.label;
+      if (hudMetaEl) {
+        const radarTxt = layer.key === "rain" && state.weather.radarFrame ? " + RainViewer" : "";
+        hudMetaEl.textContent = "Sector fijo GEZ · Open-Meteo / Esri" + radarTxt;
+      }
+    }
+
+    syncUiToHour();
+
+    // 4. High-DPI animated weather canvas
+    let rafId = null;
+    let playTimer = null;
+    let destroyed = false;
+
+    const particleCount = Math.min(95, Math.max(55, Math.round((W * H) / 2200)));
+    const particles = [];
+    for (let i = 0; i < particleCount; i++) {
+      particles.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        life: Math.random() * 60,
+        maxLife: 45 + Math.random() * 45,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    const clouds = [];
+    for (let c = 0; c < 18; c++) {
+      clouds.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        rx: 38 + Math.random() * 62,
+        ry: 24 + Math.random() * 38,
+        speedScale: 0.4 + Math.random() * 0.6
+      });
+    }
+
+    function drawArrow(x, y, toRad, size, doubleChevron, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(toRad);
+      ctx.strokeStyle = "rgba(17, 17, 17, " + alpha.toFixed(3) + ")";
+      ctx.lineWidth = doubleChevron ? 1.35 : 1.15;
+      ctx.beginPath();
+      ctx.moveTo(0, size * 0.6);
+      ctx.lineTo(0, -size * 0.6);
+      ctx.moveTo(-size * 0.36, -size * 0.2);
+      ctx.lineTo(0, -size * 0.6);
+      ctx.lineTo(size * 0.36, -size * 0.2);
+      if (doubleChevron) {
+        ctx.moveTo(-size * 0.32, size * 0.14);
+        ctx.lineTo(0, -size * 0.22);
+        ctx.lineTo(size * 0.32, size * 0.14);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawFrame(ts) {
+      if (destroyed || !ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      // Subtle backup grid
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.05)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let gx = 48; gx < W; gx += 48) { ctx.moveTo(gx, 0); ctx.lineTo(gx, H); }
+      for (let gy = 48; gy < H; gy += 48) { ctx.moveTo(0, gy); ctx.lineTo(W, gy); }
+      ctx.stroke();
+
+      const fromDeg = readout ? readout.dirDeg : 90;
+      const toRad = ((fromDeg + 180) % 360) * Math.PI / 180;
+      const vx = Math.sin(toRad);
+      const vy = -Math.cos(toRad);
+      const spdKmh = readout ? readout.speedKmh : 6;
+      const baseSpeed = Math.max(0.45, Math.min(4.2, spdKmh / 10));
+      const gustPulse = layer.key === "gust" ? (0.85 + 0.45 * Math.sin(ts * 0.0045)) : 1;
+
+      // Layer-specific background visuals
+      if (layer.key === "lclouds") {
+        const activeClouds = Math.max(2, Math.round((readout.cloudPct / 100) * clouds.length));
+        const cloudAlpha = 0.08 + (readout.cloudPct / 100) * 0.22;
+        for (let ci = 0; ci < activeClouds; ci++) {
+          const cl = clouds[ci];
+          cl.x += vx * baseSpeed * 0.35 * cl.speedScale;
+          cl.y += vy * baseSpeed * 0.35 * cl.speedScale;
+          if (cl.x < -cl.rx * 1.5) cl.x = W + cl.rx * 1.2;
+          if (cl.x > W + cl.rx * 1.5) cl.x = -cl.rx * 1.2;
+          if (cl.y < -cl.ry * 1.5) cl.y = H + cl.ry * 1.2;
+          if (cl.y > H + cl.ry * 1.5) cl.y = -cl.ry * 1.2;
+
+          ctx.save();
+          ctx.translate(cl.x, cl.y);
+          ctx.scale(1, cl.ry / cl.rx);
+          const grad = ctx.createRadialGradient(0, 0, cl.rx * 0.1, 0, 0, cl.rx);
+          grad.addColorStop(0, "rgba(40, 40, 40, " + cloudAlpha.toFixed(3) + ")");
+          grad.addColorStop(0.65, "rgba(85, 85, 85, " + (cloudAlpha * 0.48).toFixed(3) + ")");
+          grad.addColorStop(1, "rgba(120, 120, 120, 0)");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(0, 0, cl.rx, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      } else if (layer.key === "rain") {
+        // 10 km and 20 km dashed distance rings around GEZ
+        [10000, 20000].forEach(function (meters, rIdx) {
+          const rPx = meters / mPerPx;
+          if (rPx < 16 || rPx > Math.max(W, H) * 1.2) return;
+          ctx.save();
+          ctx.setLineDash([5, 5]);
+          ctx.strokeStyle = "rgba(17, 17, 17, 0.36)";
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.arc(sTakeoff.x, sTakeoff.y, rPx, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = "rgba(17, 17, 17, 0.72)";
+          ctx.font = "bold 9px ui-monospace, monospace";
+          ctx.textAlign = "left";
+          ctx.fillText((rIdx === 0 ? "10 km" : "20 km"), sTakeoff.x + rPx * 0.707 + 4, sTakeoff.y - rPx * 0.707);
+          ctx.restore();
+        });
+
+        // Subtle precipitation streaks when rain or high probability
+        if (readout.rainMm > 0 || readout.precipProb >= 30) {
+          const streakCount = Math.min(particleCount, Math.max(18, Math.round(readout.intensity * particleCount)));
+          ctx.strokeStyle = "rgba(17, 17, 17, 0.38)";
+          ctx.lineWidth = 1.25;
+          for (let ri = 0; ri < streakCount; ri++) {
+            const p = particles[ri];
+            p.x += vx * 1.1 + 0.5;
+            p.y += 3.2 + readout.intensity * 2.4;
+            if (p.x > W + 10) p.x -= W + 20;
+            if (p.x < -10) p.x += W + 20;
+            if (p.y > H + 10) { p.y = -10; p.x = Math.random() * W; }
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p.x - 2.5, p.y - 9 - readout.intensity * 7);
+            ctx.stroke();
+          }
+        }
+      } else {
+        // Wind layers: sparse directional arrow grid + animated streamlines
+        const stepX = layer.key === "wind950h" ? 76 : 62;
+        const stepY = layer.key === "wind950h" ? 70 : 58;
+        const arrowSize = layer.key === "wind950h" ? 17 : (layer.key === "gust" ? 16 : 14);
+        for (let gy = stepY * 0.75; gy < H - 14; gy += stepY) {
+          for (let gx = stepX * 0.6; gx < W - 14; gx += stepX) {
+            if (Math.hypot(gx - sTakeoff.x, gy - sTakeoff.y) < 34) continue;
+            drawArrow(gx, gy, toRad, arrowSize, layer.key === "wind100m", layer.key === "gust" ? 0.28 : 0.22);
+          }
+        }
+
+        // Animated Windy-style streamlines
+        const isGust = layer.key === "gust";
+        const trailLen = (isGust ? 22 : 16) + baseSpeed * (isGust ? 5.5 : 4.2);
+        const alphaBase = isGust ? 0.80 * Math.min(1, gustPulse) : 0.68;
+        ctx.lineCap = "round";
+        for (let i = 0; i < particleCount; i++) {
+          const p = particles[i];
+          const curl = Math.sin(ts * 0.0012 + p.phase + p.y * 0.015) * (isGust ? 0.22 : 0.12);
+          const stepVx = vx * baseSpeed * gustPulse - vy * curl;
+          const stepVy = vy * baseSpeed * gustPulse + vx * curl;
+          const oldX = p.x;
+          const oldY = p.y;
+          p.x += stepVx;
+          p.y += stepVy;
+          p.life += 1;
+
+          const mag = Math.hypot(stepVx, stepVy) || 1;
+          const tx = oldX - (stepVx / mag) * trailLen;
+          const ty = oldY - (stepVy / mag) * trailLen;
+          const lifeFade = Math.sin((p.life / p.maxLife) * Math.PI);
+          const alpha = Math.max(0.05, alphaBase * lifeFade);
+
+          const grad = ctx.createLinearGradient(tx, ty, p.x, p.y);
+          grad.addColorStop(0, "rgba(17, 17, 17, 0)");
+          grad.addColorStop(1, "rgba(17, 17, 17, " + alpha.toFixed(3) + ")");
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = isGust ? 2.2 : (layer.key === "wind100m" || layer.key === "wind950h" ? 1.9 : 1.75);
+          ctx.beginPath();
+          ctx.moveTo(tx, ty);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+
+          if (p.life >= p.maxLife || p.x < -30 || p.x > W + 30 || p.y < -30 || p.y > H + 30) {
+            p.x = Math.random() * W;
+            p.y = Math.random() * H;
+            p.life = 0;
+            p.maxLife = 45 + Math.random() * 45;
+          }
+        }
+      }
+
+      // Geo-projected Cajón de vuelo VOLÁ polygon
+      if (sVerts.length >= 3 && polySpan >= 6) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(sVerts[0].x, sVerts[0].y);
+        for (let k = 1; k < sVerts.length; k++) ctx.lineTo(sVerts[k].x, sVerts[k].y);
+        ctx.closePath();
+        ctx.fillStyle = "rgba(17, 17, 17, 0.12)";
+        ctx.fill();
+        ctx.strokeStyle = "#111111";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Center Despegue VOLÁ crosshair + wind barb vector
+      ctx.save();
+      const barbLen = 22 + Math.min(28, spdKmh * 0.7);
+      if (layer.key !== "rain" || spdKmh > 0) {
+        ctx.strokeStyle = "#111111";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(sTakeoff.x, sTakeoff.y);
+        ctx.lineTo(sTakeoff.x + vx * barbLen, sTakeoff.y + vy * barbLen);
+        ctx.stroke();
+        drawArrow(sTakeoff.x + vx * barbLen, sTakeoff.y + vy * barbLen, toRad, 9, false, 0.95);
+      }
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+      ctx.strokeStyle = "#111111";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(sTakeoff.x, sTakeoff.y, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#111111";
+      ctx.beginPath();
+      ctx.arc(sTakeoff.x, sTakeoff.y, 3.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      const tagText = "GEZ · Despegue";
+      ctx.font = "bold 9.5px ui-monospace, monospace";
+      const tw = ctx.measureText(tagText).width;
+      const txBox = sTakeoff.x - (tw + 12) / 2;
+      const tyBox = sTakeoff.y + 15;
+      ctx.fillStyle = "rgba(17, 17, 17, 0.88)";
+      ctx.fillRect(txBox, tyBox, tw + 12, 16);
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.fillText(tagText, sTakeoff.x, tyBox + 11.2);
+      ctx.restore();
+
+      rafId = window.requestAnimationFrame(drawFrame);
+    }
+
+    if (ctx && typeof window.requestAnimationFrame === "function") {
+      rafId = window.requestAnimationFrame(drawFrame);
+    }
+
+    function stopPlayback() {
+      if (playTimer !== null) {
+        window.clearInterval(playTimer);
+        playTimer = null;
+      }
+    }
+
+    function startPlaybackIfNeeded() {
+      stopPlayback();
+      if (!state.weather.mapPlaying) return;
+      playTimer = window.setInterval(function () {
+        const info = getWeatherMapSnapshot(state.weather.mapHourIdx);
+        if (info.totalHours <= 1) {
+          state.weather.mapPlaying = false;
+          stopPlayback();
+          syncUiToHour();
+          return;
+        }
+        state.weather.mapHourIdx = (state.weather.mapHourIdx + 1) % info.totalHours;
+        syncUiToHour();
+      }, 1400);
+    }
+
+    startPlaybackIfNeeded();
+
+    const cleanupFn = function () {
+      destroyed = true;
+      if (rafId !== null && typeof window.cancelAnimationFrame === "function") {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      stopPlayback();
+    };
+    cleanupFn.syncHour = function () {
+      syncUiToHour();
+      startPlaybackIfNeeded();
+    };
+    weatherMapCleanup = cleanupFn;
   }
 
   function pageClima() {
@@ -3055,22 +3916,31 @@
           return (
             '<section class="panel">' +
               '<div class="panel__header"><h2>Mapa meteorol&oacute;gico en tiempo real (sector del campo)</h2><span class="xs mono muted">-34.668241, -59.027699 &middot; ICAO GEZ</span></div>' +
-              '<div class="btn-row">' +
+              '<div class="btn-row windy-layers">' +
                 WINDY_LAYERS.map(function (l) {
                   const activeCls = l.key === activeLayer.key ? " btn--primary" : "";
                   return '<button type="button" class="btn btn--sm' + activeCls + '" data-windy-layer="' + escapeHtml(l.key) + '">' + escapeHtml(l.label) + "</button>";
                 }).join("") +
+                '<a id="windy-external-link" href="' + escapeHtml(buildWindyExternalUrl(activeLayer)) + '" target="_blank" rel="noopener noreferrer" class="btn btn--sm btn--dashed">Abrir en Windy</a>' +
                 '<a href="https://www.smn.gob.ar/" target="_blank" rel="noopener noreferrer" class="btn btn--sm btn--dashed">SMN Argentina</a>' +
               "</div>" +
               '<div class="windy-frame">' +
-                '<div class="windy-frame__viewport">' +
-                  '<iframe id="windy-embed-iframe" class="windy-frame__iframe" title="Mapa meteorológico fijo del despegue VOLÁ" src="' + escapeHtml(buildWindyEmbedUrl(activeLayer)) + '" loading="lazy" tabindex="-1" referrerpolicy="no-referrer-when-downgrade"></iframe>' +
-                  '<div class="windy-frame__lock" aria-hidden="true"></div>' +
-                  '<div class="windy-frame__badge">Vista fija &middot; Despegue VOL&Aacute;</div>' +
+                '<div class="windy-frame__viewport" id="weather-map-viewport">' +
+                  '<div class="weather-map__tiles" id="weather-map-tiles"></div>' +
+                  '<div class="weather-map__radar" id="weather-map-radar"></div>' +
+                  '<canvas class="weather-map__canvas" id="weather-map-canvas" aria-label="Mapa meteorológico del sector de despegue VOLÁ"></canvas>' +
+                  '<div class="weather-map__pill" id="weather-map-pill">Cargando capa...</div>' +
+                  '<div class="weather-map__compass" id="weather-map-compass">N &uarr;</div>' +
                 "</div>" +
+                '<div class="weather-map__controls">' +
+                  '<button type="button" class="weather-map__play" id="weather-map-play" data-weather-map-play aria-label="Reproducir pronóstico por hora">&#9654;</button>' +
+                  '<input type="range" class="weather-map__slider" id="weather-map-hour" min="0" max="23" step="1" value="' + escapeHtml(String(state.weather.mapHourIdx || 0)) + '" aria-label="Hora del pronóstico">' +
+                  '<span class="weather-map__time" id="weather-map-time">Ahora</span>' +
+                "</div>" +
+                '<div class="weather-map__scale" id="weather-map-scale"></div>' +
                 '<div class="windy-frame__hud">' +
                   '<span id="windy-hud-layer">Capa activa: ' + escapeHtml(activeLayer.label) + "</span>" +
-                  '<span>Zona bloqueada (sin desplazamiento) &middot; Windy ECMWF</span>' +
+                  '<span id="windy-hud-meta">Sector fijo GEZ &middot; Open-Meteo / Esri</span>' +
                 "</div>" +
               "</div>" +
             "</section>"
@@ -3113,39 +3983,49 @@
 
             '<section class="panel">' +
               '<h2>Enviar una consulta</h2>' +
-              (state.role !== "visitor"
-                ? '<div class="notice small">Est&aacute;s conectado como <strong>' + escapeHtml(getActiveUser().name) + '</strong>. Tambi&eacute;n pod&eacute;s enviar y seguir tus respuestas en <a href="#/cuenta/consultas">Mis consultas</a>.</div>'
-                : ""
+              (!roleHasAccess("usuario")
+                ? '<div class="notice small">Para enviar una consulta desde la web ten&eacute;s que iniciar sesi&oacute;n con tu cuenta. Tus datos se completan autom&aacute;ticamente y vas a poder seguir las respuestas en <strong>Mis consultas</strong>.</div>' +
+                  '<div class="btn-row">' +
+                    '<a href="#/login" class="btn btn--primary">Ingresar</a>' +
+                    '<a href="#/registro" class="btn">Registrarse</a>' +
+                  "</div>"
+                : (function () {
+                    const active = getActiveUser();
+                    const contactVal = active.email + (active.phone ? " · " + active.phone : "");
+                    return (
+                      '<div class="notice small">Tus datos se completan autom&aacute;ticamente desde tu cuenta. Pod&eacute;s seguir las respuestas en <a href="#/cuenta/consultas">Mis consultas</a>.</div>' +
+                      '<form id="contact-form" class="form-grid">' +
+                        '<div class="form-row">' +
+                          '<div class="field">' +
+                            '<label for="cf-name">Nombre y apellido</label>' +
+                            '<input id="cf-name" name="name" type="text" readonly value="' + escapeHtml(active.name) + '" style="background:var(--surface-alt);">' +
+                          "</div>" +
+                          '<div class="field">' +
+                            '<label for="cf-contact">Email / tel&eacute;fono</label>' +
+                            '<input id="cf-contact" name="contact" type="text" readonly value="' + escapeHtml(contactVal) + '" style="background:var(--surface-alt);">' +
+                          "</div>" +
+                        "</div>" +
+                        '<div class="field">' +
+                          '<label for="cf-subject">Asunto</label>' +
+                          '<select id="cf-subject" name="subject">' +
+                            '<option value="Vuelo bautismo">Vuelo bautismo</option>' +
+                            '<option value="Curso de piloto inicial">Curso de piloto inicial</option>' +
+                            '<option value="Adaptación de piloto">Adaptaci&oacute;n de piloto</option>' +
+                            '<option value="Cómo asociarse">C&oacute;mo asociarse</option>' +
+                            '<option value="Otra consulta">Otra consulta</option>' +
+                          "</select>" +
+                        "</div>" +
+                        '<div class="field">' +
+                          '<label for="cf-message">Mensaje</label>' +
+                          '<textarea id="cf-message" name="message" required placeholder="Contanos tu duda o disponibilidad..."></textarea>' +
+                        "</div>" +
+                        '<div class="btn-row">' +
+                          '<button type="submit" class="btn btn--primary">Enviar consulta</button>' +
+                        "</div>" +
+                      "</form>"
+                    );
+                  })()
               ) +
-              '<form id="contact-form" class="form-grid">' +
-                '<div class="form-row">' +
-                  '<div class="field">' +
-                    '<label for="cf-name">Nombre y apellido</label>' +
-                    '<input id="cf-name" name="name" type="text" required placeholder="Ej: Juan Pérez" value="' + (state.role !== "visitor" ? escapeHtml(getActiveUser().name) : "") + '">' +
-                  "</div>" +
-                  '<div class="field">' +
-                    '<label for="cf-contact">Email o tel&eacute;fono</label>' +
-                    '<input id="cf-contact" name="contact" type="text" required placeholder="Ej: juan@correo.com / 11-5555-0000" value="' + (state.role !== "visitor" ? escapeHtml(getActiveUser().email) : "") + '">' +
-                  "</div>" +
-                "</div>" +
-                '<div class="field">' +
-                  '<label for="cf-subject">Asunto</label>' +
-                  '<select id="cf-subject" name="subject">' +
-                    '<option value="Vuelo bautismo">Vuelo bautismo</option>' +
-                    '<option value="Curso de piloto inicial">Curso de piloto inicial</option>' +
-                    '<option value="Adaptación de piloto">Adaptaci&oacute;n de piloto</option>' +
-                    '<option value="Cómo asociarse">C&oacute;mo asociarse</option>' +
-                    '<option value="Otra consulta">Otra consulta</option>' +
-                  "</select>" +
-                "</div>" +
-                '<div class="field">' +
-                  '<label for="cf-message">Mensaje</label>' +
-                  '<textarea id="cf-message" name="message" required placeholder="Contanos tu duda o disponibilidad..."></textarea>' +
-                "</div>" +
-                '<div class="btn-row">' +
-                  '<button type="submit" class="btn btn--primary">Enviar consulta</button>' +
-                "</div>" +
-              "</form>" +
             "</section>" +
           "</div>" +
 
@@ -3286,21 +4166,34 @@
         renderPageHeader({
           crumbs: [{ label: "Inicio", href: "#/inicio" }, { label: "Mi cuenta" }],
           level: state.role,
-          subnavKey: "usuario",
           title: "Mi cuenta",
           desc: "Datos básicos de tu perfil, estado de tu rol y cambio de contraseña.",
           route: "#/cuenta"
         }) +
 
         (state.role === "usuario"
-          ? '<section class="panel panel--dashed">' +
-              '<div class="panel__header"><h3>Tu rol actual: Usuario</h3>' + roleBadge("usuario") + "</div>" +
-              '<p class="small muted">Con tu cuenta registrada pod&eacute;s enviar consultas a Administraci&oacute;n y gestionar tus datos personales. Cuando te asocies o te inscribas en un curso, Administraci&oacute;n cambiar&aacute; tu rol a <strong>Alumno / Socio</strong> para habilitar manuales, comunicados internos y reglamentos.</p>' +
-              '<div class="btn-row">' +
-                '<a href="#/cuenta/consultas" class="btn btn--sm btn--primary">Mis consultas</a>' +
-                '<a href="#/vuelos/asociarse" class="btn btn--sm">Ver c&oacute;mo asociarse</a>' +
-              "</div>" +
-            "</section>"
+          ? (function () {
+              const rec = getActiveUserRecord();
+              const reqRole = rec ? rec.requestedRole : null;
+              return (
+                '<section class="panel panel--dashed">' +
+                  '<div class="panel__header"><h3>Tu rol actual: Usuario</h3>' + roleBadge("usuario") + "</div>" +
+                  '<p class="small muted">Con tu cuenta registrada pod&eacute;s enviar consultas a Administraci&oacute;n y gestionar tus datos personales. Si sos alumno o socio del club, pod&eacute;s solicitar pasar a <strong>Alumno / Socio</strong> para habilitar manuales, comunicados internos y reglamentos.</p>' +
+                  (reqRole
+                    ? '<div class="notice small">Solicitud enviada: pediste pasar a rol <strong>' + escapeHtml(roleDisplayName(reqRole)) + '</strong> (pendiente de aprobaci&oacute;n por Administraci&oacute;n).</div>'
+                    : ""
+                  ) +
+                  '<div class="btn-row">' +
+                    (reqRole
+                      ? ""
+                      : '<button type="button" class="btn btn--sm btn--primary" data-request-role="socio">Solicitar ser Alumno / Socio</button>'
+                    ) +
+                    '<a href="#/cuenta/consultas" class="btn btn--sm">Mis consultas</a>' +
+                    '<a href="#/vuelos/asociarse" class="btn btn--sm">Ver c&oacute;mo asociarse</a>' +
+                  "</div>" +
+                "</section>"
+              );
+            })()
           : ""
         ) +
 
@@ -3310,7 +4203,7 @@
             '<form id="account-form" class="form-grid">' +
               '<div class="field"><label for="ac-name">Nombre</label><input id="ac-name" type="text" value="' + escapeHtml(active.name) + '"></div>' +
               '<div class="field"><label for="ac-email">Correo</label><input id="ac-email" type="email" value="' + escapeHtml(active.email) + '"></div>' +
-              '<div class="field"><label for="ac-phone">Tel&eacute;fono / WhatsApp</label><input id="ac-phone" type="text" value="+54 9 11 5555-0199"></div>' +
+              '<div class="field"><label for="ac-phone">Tel&eacute;fono / WhatsApp</label><input id="ac-phone" type="text" value="' + escapeHtml(active.phone || "") + '"></div>' +
               '<button type="submit" class="btn btn--primary">Guardar datos</button>' +
             "</form>" +
           "</section>" +
@@ -3341,7 +4234,6 @@
         renderPageHeader({
           crumbs: [{ label: "Inicio", href: "#/inicio" }, { label: "Mi cuenta", href: "#/cuenta" }, { label: "Mis consultas" }],
           level: state.role,
-          subnavKey: "usuario",
           title: "Mis consultas",
           desc: "Enviá consultas directamente a Administración y seguí las respuestas.",
           route: "#/cuenta/consultas"
@@ -3475,7 +4367,10 @@
                         '<div class="item-row__meta">' + escapeHtml(m.category) + " · Actualizado: " + escapeHtml(m.updated) + " · " + escapeHtml(m.size) + "</div>" +
                         '<strong>' + escapeHtml(m.title) + "</strong>" +
                       "</div>" +
-                      '<button type="button" class="btn btn--sm" data-toast="Abriendo «' + escapeHtml(m.title) + '»">Abrir / Descargar</button>' +
+                      (m.fileUrl
+                        ? '<a href="' + escapeHtml(m.fileUrl) + '" target="_blank" rel="noopener noreferrer" download="' + escapeHtml(m.fileName || m.title) + '" class="btn btn--sm">Abrir / Descargar</a>'
+                        : '<button type="button" class="btn btn--sm" data-toast="Abriendo «' + escapeHtml(m.title) + '»">Abrir / Descargar</button>'
+                      ) +
                     "</div>"
                   );
                 }).join("")
@@ -3546,7 +4441,7 @@
             '<form id="account-form" class="form-grid">' +
               '<div class="field"><label for="ac-name">Nombre</label><input id="ac-name" type="text" value="' + escapeHtml(active.name) + '"></div>' +
               '<div class="field"><label for="ac-email">Correo</label><input id="ac-email" type="email" value="' + escapeHtml(active.email) + '"></div>' +
-              '<div class="field"><label for="ac-phone">Tel&eacute;fono / WhatsApp</label><input id="ac-phone" type="text" value="+54 9 11 5555-0199"></div>' +
+              '<div class="field"><label for="ac-phone">Tel&eacute;fono / WhatsApp</label><input id="ac-phone" type="text" value="' + escapeHtml(active.phone || "") + '"></div>' +
               '<button type="submit" class="btn btn--primary">Guardar datos</button>' +
             "</form>" +
           "</section>" +
@@ -3682,10 +4577,19 @@
           '<section class="panel">' +
             '<h2>Subir manual / instructivo</h2>' +
             '<form id="manual-form" class="form-grid">' +
+              '<div class="field">' +
+                '<label for="mn-file">Archivo del material (arrastr&aacute; y solt&aacute;)</label>' +
+                '<div class="dropzone" id="manual-dropzone" role="button" tabindex="0" aria-label="Arrastrá tu archivo acá o hacé clic para elegir">' +
+                  '<div id="manual-dropzone-body" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:0.4rem;">' +
+                    renderManualDropzoneBody() +
+                  "</div>" +
+                  '<input id="mn-file" name="file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg,.txt" hidden>' +
+                "</div>" +
+              "</div>" +
               '<div class="field"><label for="mn-title">T&iacute;tulo del material</label><input id="mn-title" name="title" type="text" required placeholder="Ej: Guía rápida de frenos"></div>' +
               '<div class="field"><label for="mn-cat">Tipo</label><select id="mn-cat" name="category"><option value="PDF / Manual">PDF / Manual</option><option value="Instructivo">Instructivo</option><option value="Video oculto YouTube">Video oculto YouTube</option></select></div>' +
-              '<div class="field"><label for="mn-size">Tama&ntilde;o / duraci&oacute;n</label><input id="mn-size" name="size" type="text" placeholder="Ej: 1.5 MB o 04:20 min"></div>' +
-              '<button type="submit" class="btn">Agregar al sector socios</button>' +
+              '<div class="field"><label for="mn-size">Tama&ntilde;o / duraci&oacute;n</label><input id="mn-size" name="size" type="text" value="' + (state.pendingManualFile ? escapeHtml(state.pendingManualFile.sizeLabel) : "") + '" placeholder="Ej: 1.5 MB o 04:20 min"></div>' +
+              '<button type="submit" class="btn btn--primary">Agregar al sector socios</button>' +
             "</form>" +
           "</section>" +
         "</div>" +
@@ -3701,9 +4605,12 @@
     const filtered = state.users.filter(function (u) {
       const okQ = !q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q);
       const okRole = roleF === "all" || u.role === roleF;
-      const okStatus = statusF === "all" || u.status === statusF;
+      const okStatus = statusF === "all"
+        ? true
+        : (statusF === "requested" ? Boolean(u.requestedRole) : u.status === statusF);
       return okQ && okRole && okStatus;
     });
+    const editingUser = state.users.find(function (u) { return u.id === state.editingRoleUserId; }) || null;
 
     return (
       '<div class="container">' +
@@ -3712,7 +4619,7 @@
           level: "admin",
           subnavKey: "admin",
           title: "Usuarios y roles",
-          desc: "Alta, aprobación, cambio de rol y suspensión individual sin cambiar la contraseña del resto.",
+          desc: "Gestión de cuentas registradas: aprobación de solicitudes de rol, cambio de rol y suspensión individual.",
           route: "#/admin/usuarios"
         }) +
 
@@ -3729,34 +4636,32 @@
             '<select id="user-status-filter" aria-label="Filtrar por estado">' +
               '<option value="all"' + (statusF === "all" ? " selected" : "") + '>Todos los estados</option>' +
               '<option value="Activo"' + (statusF === "Activo" ? " selected" : "") + '>Activo</option>' +
-              '<option value="Pendiente"' + (statusF === "Pendiente" ? " selected" : "") + '>Pendiente</option>' +
               '<option value="Suspendido"' + (statusF === "Suspendido" ? " selected" : "") + '>Suspendido</option>' +
+              '<option value="requested"' + (statusF === "requested" ? " selected" : "") + '>Con rol pedido</option>' +
             "</select>" +
           "</div>" +
 
           '<div class="table-wrap">' +
             '<table>' +
-              '<thead><tr><th>Usuario</th><th>Rol</th><th>Estado</th><th>Alta</th><th>Acciones</th></tr></thead>' +
+              '<thead><tr><th>Usuario</th><th>Rol actual</th><th>Rol pedido</th><th>Estado</th><th>Alta</th><th>Acciones</th></tr></thead>' +
               "<tbody>" +
                 filtered.map(function (u) {
-                  const statusBadge = u.status === "Activo"
-                    ? "badge--public"
-                    : (u.status === "Pendiente" ? "badge--instructor" : "badge--admin");
+                  const statusBadge = u.status === "Activo" ? "badge--public" : "badge--admin";
                   return (
                     "<tr>" +
                       '<td><strong>' + escapeHtml(u.name) + '</strong><div class="xs mono muted">' + escapeHtml(u.email) + "</div></td>" +
-                      '<td><select data-user-role-id="' + u.id + '" aria-label="Rol de ' + escapeHtml(u.name) + '">' +
-                        '<option value="usuario"' + (u.role === "usuario" ? " selected" : "") + '>Usuario</option>' +
-                        '<option value="socio"' + (u.role === "socio" ? " selected" : "") + '>Socio / Alumno</option>' +
-                        '<option value="instructor"' + (u.role === "instructor" ? " selected" : "") + '>Instructor</option>' +
-                        '<option value="admin"' + (u.role === "admin" ? " selected" : "") + '>Administrador</option>' +
-                      "</select></td>" +
+                      '<td>' + roleBadge(u.role) + "</td>" +
+                      '<td>' + (u.requestedRole ? roleBadge(u.requestedRole) : '<span class="xs muted">&mdash;</span>') + "</td>" +
                       '<td><span class="badge ' + statusBadge + '">' + escapeHtml(u.status) + "</span></td>" +
                       '<td class="mono xs">' + escapeHtml(u.joined) + "</td>" +
                       '<td><div class="btn-row">' +
-                        (u.status === "Pendiente" ? '<button type="button" class="btn btn--sm btn--primary" data-user-status-id="' + u.id + '" data-next-status="Activo">Aprobar</button>' : "") +
-                        (u.status === "Activo" ? '<button type="button" class="btn btn--sm" data-user-status-id="' + u.id + '" data-next-status="Suspendido">Suspender</button>' : "") +
-                        (u.status === "Suspendido" ? '<button type="button" class="btn btn--sm" data-user-status-id="' + u.id + '" data-next-status="Activo">Reactivar</button>' : "") +
+                        (isCurrentAdminUser(u)
+                          ? '<span class="xs muted">Tu cuenta (protegida)</span>'
+                          : (u.requestedRole ? '<button type="button" class="btn btn--sm btn--primary" data-approve-role-request="' + u.id + '">Aprobar</button>' : "") +
+                            '<button type="button" class="btn btn--sm' + (u.requestedRole ? "" : " btn--primary") + '" data-edit-user-role="' + u.id + '">Modificar rol</button>' +
+                            (u.status === "Activo" ? '<button type="button" class="btn btn--sm" data-user-status-id="' + u.id + '" data-next-status="Suspendido">Suspender</button>' : "") +
+                            (u.status === "Suspendido" ? '<button type="button" class="btn btn--sm" data-user-status-id="' + u.id + '" data-next-status="Activo">Reactivar</button>' : "")
+                        ) +
                       "</div></td>" +
                     "</tr>"
                   );
@@ -3766,24 +4671,31 @@
           "</div>" +
         "</section>" +
 
-        '<section class="panel panel--muted">' +
-          '<h2>Alta de usuario</h2>' +
-          '<form id="new-user-form" class="form-grid">' +
-            '<div class="form-row">' +
-              '<div class="field"><label for="nu-name">Nombre y apellido</label><input id="nu-name" name="name" type="text" required placeholder="Ej: Ana Torres"></div>' +
-              '<div class="field"><label for="nu-email">Correo</label><input id="nu-email" name="email" type="email" required placeholder="ana@correo.com"></div>' +
-            "</div>" +
-            '<div class="btn-row">' +
-              '<select name="role" aria-label="Rol del nuevo usuario" style="padding:0.45rem 0.65rem;border:1px solid var(--border-mid);border-radius:3px;background:#fff;">' +
-                '<option value="usuario">Usuario</option>' +
-                '<option value="socio">Alumno / Socio</option>' +
-                '<option value="instructor">Instructor</option>' +
-                '<option value="admin">Administrador</option>' +
-              "</select>" +
-              '<button type="submit" class="btn btn--primary">Dar de alta usuario</button>' +
-            "</div>" +
-          "</form>" +
-        "</section>" +
+        (editingUser
+          ? '<section class="panel panel--muted">' +
+              '<div class="panel__header">' +
+                '<h2>Modificar rol: ' + escapeHtml(editingUser.name) + "</h2>" +
+                '<button type="button" class="btn btn--sm" id="close-role-editor">Cerrar</button>' +
+              "</div>" +
+              '<p class="small muted"><strong>Correo:</strong> <span class="mono">' + escapeHtml(editingUser.email) + '</span> &middot; Rol actual: ' + roleBadge(editingUser.role) + "</p>" +
+              '<form id="edit-user-role-form" class="form-grid">' +
+                '<div class="field" style="max-width:340px;">' +
+                  '<label for="eur-role">Nuevo rol</label>' +
+                  '<select id="eur-role" name="role">' +
+                    '<option value="usuario"' + (editingUser.role === "usuario" ? " selected" : "") + '>Usuario</option>' +
+                    '<option value="socio"' + (editingUser.role === "socio" ? " selected" : "") + '>Alumno / Socio</option>' +
+                    '<option value="instructor"' + (editingUser.role === "instructor" ? " selected" : "") + '>Instructor / Colaborador</option>' +
+                    '<option value="admin"' + (editingUser.role === "admin" ? " selected" : "") + '>Administrador</option>' +
+                  "</select>" +
+                "</div>" +
+                '<div class="btn-row">' +
+                  '<button type="submit" class="btn btn--primary">Guardar rol</button>' +
+                  '<button type="button" class="btn" id="close-role-editor-cancel">Cancelar</button>' +
+                "</div>" +
+              "</form>" +
+            "</section>"
+          : ""
+        ) +
       "</div>"
     );
   }
@@ -3797,7 +4709,7 @@
           crumbs: [{ label: "Inicio", href: "#/inicio" }, { label: "Administración" }, { label: "Gestión de contenido" }],
           level: "admin",
           subnavKey: "admin",
-          title: "Gesti&oacute;n de contenido",
+          title: "Gestión de contenido",
           desc: "Edición de secciones principales, FAQs, cursos y activación de la sección opcional Tienda sin tocar código.",
           route: "#/admin/contenido"
         }) +
@@ -3850,48 +4762,7 @@
   }
 
   function pageAdminConsultas() {
-    if (!roleHasAccess("admin")) return renderAccessGate("admin", "Administración · Consultas recibidas", "#/admin/consultas");
-    return (
-      '<div class="container">' +
-        renderPageHeader({
-          crumbs: [{ label: "Inicio", href: "#/inicio" }, { label: "Administración" }, { label: "Consultas recibidas" }],
-          level: "admin",
-          subnavKey: "admin",
-          title: "Consultas recibidas",
-          desc: "Bandeja de mensajes enviados desde el formulario público de FAQ y Contacto.",
-          route: "#/admin/consultas"
-        }) +
-
-        '<div class="panel">' +
-          '<div class="panel__header"><h2>Mensajes (' + state.inquiries.length + ")</h2></div>" +
-          '<div class="table-wrap">' +
-            '<table>' +
-              '<thead><tr><th>Fecha</th><th>Remitente</th><th>Asunto</th><th>Mensaje</th><th>Estado</th><th>Acci&oacute;n</th></tr></thead>' +
-              "<tbody>" +
-                state.inquiries.map(function (iq) {
-                  return (
-                    "<tr>" +
-                      '<td class="mono xs">' + escapeHtml(iq.date) + "</td>" +
-                      '<td><strong>' + escapeHtml(iq.name) + '</strong><div class="xs muted">' + escapeHtml(iq.contact) + "</div></td>" +
-                      "<td>" + escapeHtml(iq.subject) + "</td>" +
-                      '<td class="small">' + escapeHtml(iq.message) + "</td>" +
-                      '<td><span class="badge ' + (iq.status === "Respondida" ? "badge--public" : "badge--instructor") + '">' + escapeHtml(iq.status) + "</span></td>" +
-                      '<td><button type="button" class="btn btn--sm" data-toggle-inquiry="' + iq.id + '">' +
-                        (iq.status === "Respondida" ? "Marcar pendiente" : "Marcar respondida") +
-                      "</button></td>" +
-                    "</tr>"
-                  );
-                }).join("") +
-              "</tbody>" +
-            "</table>" +
-          "</div>" +
-        "</div>" +
-      "</div>"
-    );
-  }
-
-  function pageAdminConsultasUsuarios() {
-    if (!roleHasAccess("admin")) return renderAccessGate("admin", "Administración · Consultas de usuarios", "#/admin/consultas-usuarios");
+    if (!roleHasAccess("admin")) return renderAccessGate("admin", "Administración · Consultas", "#/admin/consultas");
     const q = state.userInquiryFilter.query.trim().toLowerCase();
     const statusF = state.userInquiryFilter.status;
     const filtered = state.userInquiries.filter(function (iq) {
@@ -3908,12 +4779,12 @@
     return (
       '<div class="container">' +
         renderPageHeader({
-          crumbs: [{ label: "Inicio", href: "#/inicio" }, { label: "Administración" }, { label: "Consultas de usuarios" }],
+          crumbs: [{ label: "Inicio", href: "#/inicio" }, { label: "Administración" }, { label: "Consultas" }],
           level: "admin",
           subnavKey: "admin",
-          title: "Consultas de usuarios",
-          desc: "Consultas enviadas por usuarios registrados y socios, con seguimiento y respuesta directa.",
-          route: "#/admin/consultas-usuarios"
+          title: "Consultas",
+          desc: "Bandeja unificada de consultas enviadas desde Contacto y Mis consultas, con seguimiento y respuesta directa.",
+          route: "#/admin/consultas"
         }) +
 
         '<section class="panel">' +
@@ -3928,7 +4799,7 @@
 
           '<div class="table-wrap">' +
             '<table>' +
-              '<thead><tr><th>Fecha</th><th>Usuario</th><th>Asunto</th><th>Mensaje y respuesta</th><th>Estado</th><th>Acciones</th></tr></thead>' +
+              '<thead><tr><th>Fecha</th><th>Usuario</th><th>Asunto</th><th>Mensaje y respuesta</th><th>Estado</th><th>Acci&oacute;n</th></tr></thead>' +
               "<tbody>" +
                 (filtered.length === 0
                   ? '<tr><td colspan="6" class="muted small">No se encontraron consultas para ese filtro.</td></tr>'
@@ -3946,10 +4817,7 @@
                             ) +
                           "</td>" +
                           '<td><span class="badge ' + (iq.status === "Respondida" ? "badge--public" : "badge--instructor") + '">' + escapeHtml(iq.status) + "</span></td>" +
-                          '<td><div class="btn-row">' +
-                            '<button type="button" class="btn btn--sm btn--primary" data-reply-user-inquiry="' + iq.id + '">' + (iq.reply ? "Editar respuesta" : "Responder") + "</button>" +
-                            '<button type="button" class="btn btn--sm" data-toggle-user-inquiry="' + iq.id + '">' + (iq.status === "Respondida" ? "Marcar pendiente" : "Marcar respondida") + "</button>" +
-                          "</div></td>" +
+                          '<td><button type="button" class="btn btn--sm' + (iq.reply ? "" : " btn--primary") + '" data-reply-user-inquiry="' + iq.id + '">' + (iq.reply ? "Editar respuesta" : "Responder") + "</button></td>" +
                         "</tr>"
                       );
                     }).join("")
@@ -3965,14 +4833,15 @@
                 '<h3>Responder a ' + escapeHtml(replying.userName) + " &mdash; " + escapeHtml(replying.subject) + "</h3>" +
                 '<button type="button" class="btn btn--sm" id="close-reply-editor">Cerrar</button>' +
               "</div>" +
-              '<p class="small muted"><strong>Consulta:</strong> ' + escapeHtml(replying.message) + "</p>" +
+              '<p class="small muted"><strong>Correo:</strong> <span class="mono">' + escapeHtml(replying.userEmail) + "</span><br><strong>Consulta:</strong> " + escapeHtml(replying.message) + "</p>" +
               '<form id="reply-user-inquiry-form" class="form-grid">' +
                 '<div class="field">' +
                   '<label for="rui-text">Respuesta de Administraci&oacute;n</label>' +
-                  '<textarea id="rui-text" name="reply" required placeholder="Escribí la respuesta que verá el usuario en Mis consultas...">' + escapeHtml(replying.reply) + "</textarea>" +
+                  '<textarea id="rui-text" name="reply" required placeholder="Escribí la respuesta que verá el usuario en Mis consultas...">' + escapeHtml(replying.reply || "") + "</textarea>" +
                 "</div>" +
                 '<div class="btn-row">' +
-                  '<button type="submit" class="btn btn--primary">Guardar respuesta</button>' +
+                  '<button type="submit" class="btn btn--primary">Enviar respuesta</button>' +
+                  '<button type="button" class="btn" id="close-reply-editor-cancel">Cancelar</button>' +
                 "</div>" +
               "</form>" +
             "</section>"
@@ -3985,9 +4854,303 @@
   function pageAdminMetricas() {
     if (!roleHasAccess("admin")) return renderAccessGate("admin", "Administración · Métricas y uso del hosting", "#/admin/metricas");
     const m = state.metrics;
+    const periodKey = m.periods[state.metricsPeriod] ? state.metricsPeriod : "30d";
+    const tabKey = state.metricsTab === "infra" ? "infra" : "overview";
+    const p = m.periods[periodKey];
+    const visitsDelta = p.prevVisits > 0 ? Math.round(((p.visits - p.prevVisits) / p.prevVisits) * 100) : 0;
+
+    // Live figures from app state
+    const totalUsers = state.users.length;
+    const activeUsers = state.users.filter(function (u) { return u.status === "Activo"; }).length;
+    const pendingRoleRequests = state.users.filter(function (u) { return Boolean(u.requestedRole); }).length;
+
+    const roleCounts = {
+      socio: state.users.filter(function (u) { return u.role === "socio"; }).length,
+      usuario: state.users.filter(function (u) { return u.role === "usuario"; }).length,
+      instructor: state.users.filter(function (u) { return u.role === "instructor"; }).length,
+      admin: state.users.filter(function (u) { return u.role === "admin"; }).length
+    };
+    const socioConversion = totalUsers > 0 ? Math.round((roleCounts.socio / totalUsers) * 100) : 0;
+
+    const totalInquiries = state.userInquiries.length;
+    const pendingInquiries = state.userInquiries.filter(function (iq) { return iq.status === "Pendiente"; }).length;
+    const answeredInquiries = state.userInquiries.filter(function (iq) { return iq.status === "Respondida"; }).length;
+    const responseRate = totalInquiries > 0 ? Math.round((answeredInquiries / totalInquiries) * 100) : 0;
+
     const dbPct = Math.round((m.dbUsedMb / m.dbLimitMb) * 100);
     const stPct = Math.round((m.storageUsedMb / m.storageLimitMb) * 100);
     const bwPct = Math.round((m.bandwidthUsedGb / m.bandwidthLimitGb) * 100);
+    const maxHostingPct = Math.max(dbPct, stPct, bwPct);
+
+    const maxFunnel = p.funnel.length > 0 ? Math.max(p.funnel[0].value, 1) : 1;
+    const maxWa = Math.max.apply(null, p.whatsappBreakdown.map(function (w) { return w.count; }).concat([1]));
+    const maxPageViews = Math.max.apply(null, p.topPages.map(function (pg) { return pg.views; }).concat([1]));
+    const maxManualViews = Math.max.apply(null, m.topManuals.map(function (doc) { return doc.views; }).concat([1]));
+
+    function renderSplit(items) {
+      return (
+        '<div class="split-bar">' +
+          items.map(function (it) {
+            return '<div class="split-bar__seg split-bar__seg--' + it.cls + '" style="width:' + it.pct + '%;" title="' + escapeHtml(it.label) + ': ' + it.pct + '%"></div>';
+          }).join("") +
+        "</div>" +
+        '<div class="split-legend">' +
+          items.map(function (it) {
+            return '<span class="split-legend__item"><span class="split-legend__dot split-bar__seg--' + it.cls + '"></span>' + escapeHtml(it.label) + " <strong>" + it.pct + "%</strong></span>";
+          }).join("") +
+        "</div>"
+      );
+    }
+
+    function renderSvgAreaChart(points) {
+      const W = 420, H = 148, padL = 28, padR = 20, padT = 20, padB = 26;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxV = Math.max.apply(null, points.map(function (pt) { return pt.visits; }).concat([1]));
+      const stepX = points.length > 1 ? plotW / (points.length - 1) : 0;
+      const coords = points.map(function (pt, i) {
+        return {
+          x: Math.round(padL + i * stepX),
+          y: Math.round(padT + plotH - (pt.visits / maxV) * plotH),
+          val: pt.visits,
+          label: pt.month
+        };
+      });
+      const linePath = coords.map(function (c, i) { return (i === 0 ? "M" : "L") + c.x + " " + c.y; }).join(" ");
+      const areaPath = linePath + " L" + coords[coords.length - 1].x + " " + (padT + plotH) + " L" + coords[0].x + " " + (padT + plotH) + " Z";
+      const guides = [0, 0.5, 1].map(function (r) {
+        const y = Math.round(padT + plotH - r * plotH);
+        return '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="#e0e0e0" stroke-width="1" />';
+      }).join("");
+      const dots = coords.map(function (c, i) {
+        const isLast = i === coords.length - 1;
+        return (
+          '<circle cx="' + c.x + '" cy="' + c.y + '" r="' + (isLast ? "4.5" : "3.2") + '" fill="' + (isLast ? "#111111" : "#ffffff") + '" stroke="#111111" stroke-width="2" />' +
+          '<text x="' + c.x + '" y="' + (c.y - 8) + '" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="' + (isLast ? "700" : "500") + '" fill="#1a1a1a">' + c.val + "</text>" +
+          '<text x="' + c.x + '" y="' + (H - 8) + '" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#555555">' + escapeHtml(c.label) + "</text>"
+        );
+      }).join("");
+      return (
+        '<svg class="svg-chart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Tendencia de visitas">' +
+          guides +
+          '<path d="' + areaPath + '" fill="rgba(26,26,26,0.1)" />' +
+          '<path d="' + linePath + '" fill="none" stroke="#1a1a1a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />' +
+          dots +
+        "</svg>"
+      );
+    }
+
+    function renderSvgDonut(segments, centerVal, centerLbl) {
+      const r = 46, cx = 70, cy = 70;
+      const circ = 2 * Math.PI * r;
+      const total = segments.reduce(function (s, x) { return s + x.count; }, 0) || 1;
+      let offset = 0;
+      const arcs = segments.map(function (seg) {
+        if (!seg.count) return "";
+        const len = (seg.count / total) * circ;
+        const el = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + seg.color + '" stroke-width="18" stroke-dasharray="' + len.toFixed(2) + " " + circ.toFixed(2) + '" stroke-dashoffset="' + (-offset).toFixed(2) + '" transform="rotate(-90 ' + cx + " " + cy + ')" />';
+        offset += len;
+        return el;
+      }).join("");
+      return (
+        '<svg class="donut-svg" viewBox="0 0 140 140" role="img" aria-label="Distribución por rol">' +
+          '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#efefef" stroke-width="18" />' +
+          arcs +
+          '<text x="' + cx + '" y="' + (cy + 3) + '" text-anchor="middle" font-size="24" font-weight="800" fill="#111111">' + escapeHtml(centerVal) + "</text>" +
+          '<text x="' + cx + '" y="' + (cy + 18) + '" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" fill="#666666">' + escapeHtml(centerLbl) + "</text>" +
+        "</svg>"
+      );
+    }
+
+    function renderSvgRing(pct, title, detail) {
+      const r = 32, cx = 41, cy = 41;
+      const circ = 2 * Math.PI * r;
+      const len = (Math.min(100, Math.max(0, pct)) / 100) * circ;
+      return (
+        '<div class="ring-card">' +
+          '<svg class="ring-svg" viewBox="0 0 82 82" role="img" aria-label="' + escapeHtml(title) + ": " + pct + '%">' +
+            '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#e6e6e6" stroke-width="9" />' +
+            '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#1a1a1a" stroke-width="9" stroke-dasharray="' + len.toFixed(2) + " " + circ.toFixed(2) + '" stroke-linecap="butt" transform="rotate(-90 ' + cx + " " + cy + ')" />' +
+            '<text x="' + cx + '" y="' + (cy + 5) + '" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" font-weight="800" fill="#111111">' + pct + "%</text>" +
+          "</svg>" +
+          '<div>' +
+            '<div class="xs mono muted">' + escapeHtml(title) + "</div>" +
+            '<strong class="small">' + escapeHtml(detail) + "</strong>" +
+            '<div class="xs muted">' + (pct < 70 ? "Holgado" : "Vigilar") + "</div>" +
+          "</div>" +
+        "</div>"
+      );
+    }
+
+    const roleSegments = [
+      { label: "Socio / Alumno", count: roleCounts.socio, color: "#1a1a1a" },
+      { label: "Usuario", count: roleCounts.usuario, color: "#666666" },
+      { label: "Instructor", count: roleCounts.instructor, color: "#a3a3a3" },
+      { label: "Admin", count: roleCounts.admin, color: "#d4d4d4" }
+    ];
+
+    const overviewHtml =
+      '<div class="kpi-mini-grid">' +
+        '<div class="kpi-mini">' +
+          '<span class="kpi-mini__label">Visitas (' + escapeHtml(periodKey) + ")</span>" +
+          '<div class="kpi-mini__row"><span class="kpi-mini__value">' + p.visits + '</span><span class="kpi-mini__delta">' + (visitsDelta >= 0 ? "+" : "") + visitsDelta + "%</span></div>" +
+          '<span class="kpi-mini__sub">' + p.uniqueVisitors + " &uacute;nicos &middot; " + p.logins + " logins</span>" +
+        "</div>" +
+        '<div class="kpi-mini">' +
+          '<span class="kpi-mini__label">Usuarios (en vivo)</span>' +
+          '<div class="kpi-mini__row"><span class="kpi-mini__value">' + totalUsers + '</span><span class="kpi-mini__delta">+' + p.newSignups + "</span></div>" +
+          '<span class="kpi-mini__sub">' + activeUsers + " activos &middot; " + p.activeUsersRatio + "% retenci&oacute;n</span>" +
+        "</div>" +
+        '<div class="kpi-mini">' +
+          '<span class="kpi-mini__label">WhatsApp / PDF</span>' +
+          '<div class="kpi-mini__row"><span class="kpi-mini__value">' + p.whatsappClicks + '</span><span class="kpi-mini__delta">' + p.fichaDownloads + " PDF</span></div>" +
+          '<span class="kpi-mini__sub">Clics de inter&eacute;s comercial</span>' +
+        "</div>" +
+        '<div class="kpi-mini">' +
+          '<span class="kpi-mini__label">Consultas (en vivo)</span>' +
+          '<div class="kpi-mini__row"><span class="kpi-mini__value">' + responseRate + '%</span><span class="kpi-mini__delta">' + escapeHtml(p.avgResponseHours) + "</span></div>" +
+          '<span class="kpi-mini__sub">' + answeredInquiries + "/" + totalInquiries + " respondidas</span>" +
+        "</div>" +
+      "</div>" +
+
+      '<div class="grid grid--2" style="margin-bottom:0.9rem;">' +
+        '<section class="chart-card">' +
+          '<div class="chart-card__head"><h3>Visitas por mes</h3><span class="xs mono muted">Jul &ndash; Dic 2026</span></div>' +
+          renderSvgAreaChart(m.monthlyTrend) +
+        "</section>" +
+
+        '<section class="chart-card">' +
+          '<div class="chart-card__head"><h3>Usuarios por rol (en vivo)</h3><span class="xs mono muted">' + socioConversion + "% socios</span></div>" +
+          '<div class="donut-layout">' +
+            renderSvgDonut(roleSegments, totalUsers, "TOTAL") +
+            '<div class="donut-legend">' +
+              roleSegments.map(function (seg) {
+                const pct = totalUsers > 0 ? Math.round((seg.count / totalUsers) * 100) : 0;
+                return (
+                  '<div class="donut-legend__row">' +
+                    '<span class="donut-legend__name"><span class="donut-dot" style="background:' + seg.color + ';"></span>' + escapeHtml(seg.label) + "</span>" +
+                    '<span class="mono"><strong>' + seg.count + "</strong> <span class=\"muted\">(" + pct + "%)</span></span>" +
+                  "</div>"
+                );
+              }).join("") +
+            "</div>" +
+          "</div>" +
+        "</section>" +
+      "</div>" +
+
+      '<div class="grid grid--2" style="margin-bottom:0.9rem;">' +
+        '<section class="chart-card">' +
+          '<div class="chart-card__head"><h3>Embudo de conversi&oacute;n</h3><span class="xs mono muted">' + escapeHtml(p.label) + "</span></div>" +
+          '<div class="funnel-list">' +
+            p.funnel.map(function (f, i) {
+              const pct = Math.max(10, Math.round((f.value / maxFunnel) * 100));
+              const realPct = Math.round((f.value / maxFunnel) * 100);
+              return (
+                '<div class="funnel-step">' +
+                  '<div class="funnel-step__meta"><span>' + escapeHtml(f.step) + '</span><span class="mono"><strong>' + f.value + "</strong> (" + realPct + "%)</span></div>" +
+                  '<div class="funnel-bar-bg"><div class="funnel-bar funnel-bar--' + (i + 1) + '" style="width:' + pct + '%;">' + realPct + "%</div></div>" +
+                "</div>"
+              );
+            }).join("") +
+          "</div>" +
+        "</section>" +
+
+        '<section class="chart-card">' +
+          '<div class="chart-card__head"><h3>Motivos de consulta (WhatsApp)</h3><span class="xs mono muted">' + p.whatsappClicks + " clics</span></div>" +
+          '<div class="hbar-list">' +
+            p.whatsappBreakdown.map(function (w, idx) {
+              const pct = Math.round((w.count / maxWa) * 100);
+              return (
+                '<div class="hbar-row">' +
+                  '<div class="hbar-row__top"><span>' + escapeHtml(w.label) + '</span><span class="mono"><strong>' + w.count + "</strong></span></div>" +
+                  '<div class="hbar-track"><div class="hbar-fill ' + (idx === 0 ? "" : "hbar-fill--mid") + '" style="width:' + pct + '%;"></div></div>' +
+                "</div>"
+              );
+            }).join("") +
+          "</div>" +
+        "</section>" +
+      "</div>" +
+
+      '<div class="grid grid--2">' +
+        '<section class="chart-card">' +
+          '<div class="chart-card__head"><h3>Lo m&aacute;s visto</h3><span class="xs mono muted">P&aacute;ginas y material</span></div>' +
+          '<div class="rank-list">' +
+            p.topPages.slice(0, 4).map(function (pg) {
+              const w = Math.round((pg.views / maxPageViews) * 100);
+              return (
+                '<div class="rank-item">' +
+                  '<div class="rank-item__top"><span>' + escapeHtml(pg.page) + '</span><span class="mono">' + pg.views + " (" + pg.share + "%)</span></div>" +
+                  '<div class="rank-item__bar"><div class="rank-item__fill" style="width:' + w + '%;"></div></div>' +
+                "</div>"
+              );
+            }).join("") +
+            '<div class="xs mono muted" style="margin-top:0.3rem;">SECTOR PRIVADO (TOP MANUALES)</div>' +
+            m.topManuals.slice(0, 3).map(function (doc) {
+              const w = Math.round((doc.views / maxManualViews) * 100);
+              return (
+                '<div class="rank-item">' +
+                  '<div class="rank-item__top"><span>' + escapeHtml(doc.title) + '</span><span class="mono">' + doc.views + "</span></div>" +
+                  '<div class="rank-item__bar"><div class="rank-item__fill rank-item__fill--mid" style="width:' + w + '%;"></div></div>' +
+                "</div>"
+              );
+            }).join("") +
+          "</div>" +
+        "</section>" +
+
+        '<section class="chart-card">' +
+          '<div class="chart-card__head"><h3>Audiencia</h3><span class="xs mono muted">Origen y equipo</span></div>' +
+          '<div>' +
+            '<span class="xs mono muted">ORIGEN</span>' +
+            renderSplit(p.sources) +
+          "</div>" +
+          '<div>' +
+            '<span class="xs mono muted">DISPOSITIVOS</span>' +
+            renderSplit(p.devices) +
+          "</div>" +
+          '<div class="notice small" style="margin:0.2rem 0 0 0;"><strong>Pico:</strong> ' + escapeHtml(p.peakHours) + "</div>" +
+        "</section>" +
+      "</div>";
+
+    const infraHtml =
+      '<div class="ring-grid">' +
+        renderSvgRing(dbPct, "BASE DE DATOS", m.dbUsedMb + " / " + m.dbLimitMb + " MB") +
+        renderSvgRing(stPct, "ARCHIVOS / PDFS", m.storageUsedMb + " / " + m.storageLimitMb + " MB") +
+        renderSvgRing(bwPct, "TRÁFICO DB/FILES", m.bandwidthUsedGb + " / " + m.bandwidthLimitGb + " GB") +
+      "</div>" +
+
+      '<div class="notice small" style="margin-bottom:0.9rem;">' +
+        '<strong>Plan actual:</strong> Cloudflare Pages + Supabase Free &middot; <strong>Recomendaci&oacute;n:</strong> seguir en plan gratuito (ahorro estimado USD 25/mes). Videos en YouTube = 0 MB ocupados.' +
+      "</div>" +
+
+      '<div class="grid grid--2" style="margin-bottom:0.9rem;">' +
+        '<section class="chart-card">' +
+          '<div class="chart-card__head"><h3>Supabase (regla 7 d&iacute;as)</h3><span class="badge badge--public">Activo</span></div>' +
+          '<p class="small" style="margin:0;">' + escapeHtml(m.lastHeartbeat) + "</p>" +
+          '<p class="xs muted" style="margin:0;">Alerta autom&aacute;tica al superar 80% de Storage o 5 d&iacute;as sin actividad.</p>' +
+        "</section>" +
+
+        '<section class="chart-card">' +
+          '<div class="chart-card__head">' +
+            '<h3>APIs de Clima</h3>' +
+            '<button type="button" class="btn btn--sm btn--primary" data-refresh-weather>Probar ahora</button>' +
+          "</div>" +
+          '<div class="small" style="display:flex;flex-direction:column;gap:0.25rem;">' +
+            '<div><strong>Estado:</strong> ' + escapeHtml(state.weather.status) + " &middot; <strong>Fuente:</strong> " + escapeHtml(state.weather.source || "—") + "</div>" +
+            '<div class="xs mono muted">&Uacute;lt. OK: ' + escapeHtml(state.weather.health.lastSuccessAt ? formatDateTimeArg(state.weather.health.lastSuccessAt) : "—") + " &middot; Intentos/Fallbacks: " + state.weather.health.attempts + "/" + state.weather.health.fallbacks + "</div>" +
+            (state.weather.lastError ? '<div class="xs"><strong>Error:</strong> ' + escapeHtml(state.weather.lastError) + "</div>" : "") +
+          "</div>" +
+        "</section>" +
+      "</div>" +
+
+      '<section class="chart-card">' +
+        '<div class="chart-card__head"><h3>Inventario de contenido (en vivo)</h3></div>' +
+        '<div class="mini-pills">' +
+          '<div class="mini-pill"><span>Novedades</span><strong>' + state.news.length + "</strong></div>" +
+          '<div class="mini-pill"><span>Comunicados</span><strong>' + state.announcements.length + "</strong></div>" +
+          '<div class="mini-pill"><span>Manuales</span><strong>' + state.manuals.length + "</strong></div>" +
+          '<div class="mini-pill"><span>Reglamentos</span><strong>' + state.regulations.length + "</strong></div>" +
+        "</div>" +
+      "</section>";
 
     return (
       '<div class="container">' +
@@ -3995,69 +5158,39 @@
           crumbs: [{ label: "Inicio", href: "#/inicio" }, { label: "Administración" }, { label: "Métricas y uso del hosting" }],
           level: "admin",
           subnavKey: "admin",
-          title: "M&eacute;tricas y uso del hosting",
-          desc: "Control de consumo del plan gratuito (Cloudflare Pages + Supabase Free) para decidir con datos si conviene migrar.",
+          title: "Métricas y uso del hosting",
+          desc: "Vista ejecutiva visual de comunidad, demanda, tráfico e infraestructura.",
           route: "#/admin/metricas"
         }) +
 
-        '<div class="grid grid--4" style="margin-bottom:1.25rem;">' +
-          '<div class="kpi-card">' +
-            '<div class="kpi-card__label">Visitas del mes</div>' +
-            '<div class="kpi-card__value">' + escapeHtml(m.visitsMonth) + "</div>" +
-            '<div class="xs muted">Mes previo: ' + escapeHtml(m.visitsPrevMonth) + " (+26%)</div>" +
+        '<div class="metrics-topbar">' +
+          '<div class="metrics-tabs" role="tablist" aria-label="Vista de métricas">' +
+            '<button type="button" class="metrics-tab' + (tabKey === "overview" ? " is-active" : "") + '" data-metrics-tab="overview">Resumen</button>' +
+            '<button type="button" class="metrics-tab' + (tabKey === "infra" ? " is-active" : "") + '" data-metrics-tab="infra">Hosting y APIs</button>' +
           "</div>" +
-          '<div class="kpi-card">' +
-            '<div class="kpi-card__label">Base de datos (Supabase)</div>' +
-            '<div class="kpi-card__value">' + dbPct + "%</div>" +
-            '<div class="progress"><div class="progress__fill" style="width:' + dbPct + '%;"></div></div>' +
-            '<div class="xs mono">' + m.dbUsedMb + " / " + m.dbLimitMb + " MB</div>" +
-          "</div>" +
-          '<div class="kpi-card">' +
-            '<div class="kpi-card__label">Archivos / PDFs</div>' +
-            '<div class="kpi-card__value">' + stPct + "%</div>" +
-            '<div class="progress"><div class="progress__fill progress__fill--striped" style="width:' + stPct + '%;"></div></div>' +
-            '<div class="xs mono">' + m.storageUsedMb + " / " + m.storageLimitMb + " MB</div>" +
-          "</div>" +
-          '<div class="kpi-card">' +
-            '<div class="kpi-card__label">Tr&aacute;fico mensual DB/Files</div>' +
-            '<div class="kpi-card__value">' + bwPct + "%</div>" +
-            '<div class="progress"><div class="progress__fill" style="width:' + bwPct + '%;"></div></div>' +
-            '<div class="xs mono">' + m.bandwidthUsedGb + " / " + m.bandwidthLimitGb + " GB</div>" +
+          '<div class="period-switcher" role="group" aria-label="Cambiar período de métricas">' +
+            '<button type="button" class="period-btn' + (periodKey === "7d" ? " is-active" : "") + '" data-metrics-period="7d">7d</button>' +
+            '<button type="button" class="period-btn' + (periodKey === "30d" ? " is-active" : "") + '" data-metrics-period="30d">30d</button>' +
+            '<button type="button" class="period-btn' + (periodKey === "90d" ? " is-active" : "") + '" data-metrics-period="90d">90d</button>' +
           "</div>" +
         "</div>" +
 
-        '<div class="grid grid--2" style="margin-bottom:1.25rem;">' +
-          '<section class="panel">' +
-            '<h2>Actividad Supabase (regla de 7 d&iacute;as)</h2>' +
-            '<div class="notice">' +
-              '<strong>Estado:</strong> Activo &middot; ' + escapeHtml(m.lastHeartbeat) +
-            "</div>" +
-            '<p class="small muted">En el plan gratuito de Supabase el proyecto se pausa tras 7 d&iacute;as seguidos sin actividad. Este panel ayuda a vigilarlo.</p>' +
-          "</section>" +
-          '<section class="panel">' +
-            '<h2>Alertas y umbrales</h2>' +
-            '<ul class="small" style="display:flex;flex-direction:column;gap:0.4rem;">' +
-              '<li><strong>Cloudflare Pages (web p&uacute;blica):</strong> OK &middot; Tr&aacute;fico est&aacute;tico ilimitado.</li>' +
-              '<li><strong>Supabase Storage:</strong> OK (' + stPct + '% usado). Al llegar al 80% evaluar limpieza o plan Pro.</li>' +
-              '<li><strong>Videos:</strong> OK &middot; Embebidos en YouTube (0 MB consumidos en hosting).</li>' +
-            "</ul>" +
-          "</section>" +
+        '<div class="metrics-alert-bar">' +
+          '<a href="#/admin/consultas" class="alert-pill' + (pendingInquiries > 0 ? " alert-pill--active" : "") + '">' +
+            '<span class="alert-pill__num">' + pendingInquiries + "</span> Consultas pendientes" +
+          "</a>" +
+          '<a href="#/admin/usuarios" class="alert-pill' + (pendingRoleRequests > 0 ? " alert-pill--active" : "") + '">' +
+            '<span class="alert-pill__num">' + pendingRoleRequests + "</span> Roles pedidos" +
+          "</a>" +
+          '<a href="#/admin/parametros" class="alert-pill">' +
+            '<span class="alert-pill__num">' + (state.fieldOpen.isOpen ? "AB" : "CE") + "</span> Campo " + (state.fieldOpen.isOpen ? "abierto" : "cerrado") +
+          "</a>" +
+          '<button type="button" class="alert-pill" style="cursor:pointer;" data-metrics-tab="infra">' +
+            '<span class="alert-pill__num">' + maxHostingPct + "%</span> M&aacute;x. uso hosting" +
+          "</button>" +
         "</div>" +
 
-        '<section class="panel">' +
-          '<div class="panel__header">' +
-            '<h2>Estado de APIs de Clima</h2>' +
-            '<button type="button" class="btn btn--sm btn--primary" data-refresh-weather>Probar / actualizar ahora</button>' +
-          "</div>" +
-          '<ul class="small" style="display:flex;flex-direction:column;gap:0.35rem;">' +
-            '<li><strong>Estado actual:</strong> ' + escapeHtml(state.weather.status) + "</li>" +
-            '<li><strong>Proveedor activo:</strong> ' + escapeHtml(state.weather.source || "—") + "</li>" +
-            '<li><strong>&Uacute;ltima actualizaci&oacute;n exitosa:</strong> ' + escapeHtml(state.weather.health.lastSuccessAt ? formatDateTimeArg(state.weather.health.lastSuccessAt) : "—") + "</li>" +
-            '<li><strong>Intentos / Fallbacks en sesi&oacute;n:</strong> ' + state.weather.health.attempts + " / " + state.weather.health.fallbacks + "</li>" +
-            (state.weather.lastError ? '<li><strong>&Uacute;ltimo error:</strong> ' + escapeHtml(state.weather.lastError) + "</li>" : "") +
-          "</ul>" +
-          '<p class="xs muted" style="margin-top:0.5rem;">Cascada autom&aacute;tica: Open-Meteo (Best) &rarr; Open-Meteo (GFS) &rarr; MET Norway &rarr; Cach&eacute; local (&le; 3 h).</p>' +
-        "</section>" +
+        (tabKey === "infra" ? infraHtml : overviewHtml) +
       "</div>"
     );
   }
@@ -4237,7 +5370,7 @@
           crumbs: [{ label: "Inicio", href: "#/inicio" }, { label: "Administración" }, { label: "Parámetros generales" }],
           level: "admin",
           subnavKey: "admin",
-          title: "Par&aacute;metros generales",
+          title: "Parámetros generales",
           desc: "Un solo lugar para actualizar ubicación, WhatsApp, correo, redes y texto del pie de página en todo el sitio.",
           route: "#/admin/parametros"
         }) +
@@ -4374,7 +5507,6 @@
                   nodeLink("Comunicados internos", "#/socios/comunicados", "socio", "socio") +
                   nodeLink("Manuales e instructivos", "#/socios/manuales", "socio", "socio") +
                   nodeLink("Reglamentos y documentos", "#/socios/reglamentos", "socio", "socio") +
-                  nodeLink("Mi cuenta", "#/socios/cuenta", "socio", "socio") +
                 "</div>" +
               "</div>" +
 
@@ -4396,8 +5528,7 @@
                 '<div class="sm-children">' +
                   nodeLink("Usuarios y roles", "#/admin/usuarios", "admin", "admin") +
                   nodeLink("Gestión de contenido", "#/admin/contenido", "admin", "admin") +
-                  nodeLink("Consultas recibidas", "#/admin/consultas", "admin", "admin") +
-                  nodeLink("Consultas de usuarios", "#/admin/consultas-usuarios", "admin", "admin") +
+                  nodeLink("Consultas", "#/admin/consultas", "admin", "admin") +
                   nodeLink("Métricas y uso del hosting", "#/admin/metricas", "admin", "admin") +
                   nodeLink("Ficha del club", "#/admin/ficha", "admin", "admin") +
                   nodeLink("Parámetros generales", "#/admin/parametros", "admin", "admin") +
@@ -4442,18 +5573,15 @@
     "#/socios/comunicados": { nav: "socios", render: pageSociosComunicados },
     "#/socios/manuales": { nav: "socios", render: pageSociosManuales },
     "#/socios/reglamentos": { nav: "socios", render: pageSociosReglamentos },
-    "#/socios/cuenta": { nav: "socios", render: pageSociosCuenta },
     "#/instructor/novedades": { nav: "instructor", render: pageInstructorNovedades },
     "#/instructor/clima": { nav: "instructor", render: pageInstructorClima },
     "#/instructor/manuales": { nav: "instructor", render: pageInstructorManuales },
     "#/admin/usuarios": { nav: "admin", render: pageAdminUsuarios },
     "#/admin/contenido": { nav: "admin", render: pageAdminContenido },
     "#/admin/consultas": { nav: "admin", render: pageAdminConsultas },
-    "#/admin/consultas-usuarios": { nav: "admin", render: pageAdminConsultasUsuarios },
     "#/admin/metricas": { nav: "admin", render: pageAdminMetricas },
     "#/admin/ficha": { nav: "admin", render: pageAdminFicha },
-    "#/admin/parametros": { nav: "admin", render: pageAdminParametros },
-    "#/mapa": { nav: "mapa", render: pageMapa }
+    "#/admin/parametros": { nav: "admin", render: pageAdminParametros }
   };
 
   const ALIASES = {
@@ -4466,8 +5594,10 @@
     "#/galeria": "#/inicio",
     "#/vuelos": "#/vuelos/bautismo",
     "#/socios": "#/socios/comunicados",
+    "#/socios/cuenta": "#/cuenta",
     "#/instructor": "#/instructor/novedades",
-    "#/admin": "#/admin/usuarios"
+    "#/admin": "#/admin/usuarios",
+    "#/admin/consultas-usuarios": "#/admin/consultas"
   };
 
   function getCurrentRoute() {
@@ -4512,7 +5642,6 @@
           '<div class="footer-col">' +
             '<h3>Accesos</h3>' +
             "<ul>" +
-              '<li><a href="#/mapa">Mapa del sitio</a></li>' +
               '<li><a href="#/clima">Clima y estado del campo</a></li>' +
               '<li><a href="#/login">Ingresar al sector privado</a></li>' +
               '<li><a href="#/registro">Registrarse</a></li>' +
@@ -4535,10 +5664,6 @@
       btn.classList.toggle("is-active", btn.getAttribute("data-role") === state.role);
     });
 
-    // Map link active
-    const mapLink = document.getElementById("proto-map-link");
-    if (mapLink) mapLink.classList.toggle("is-active", route === "#/mapa");
-
     // Optional store link visibility
     const storeItem = document.getElementById("nav-tienda-item");
     if (storeItem) storeItem.style.display = state.showStore ? "" : "none";
@@ -4553,7 +5678,7 @@
       a.classList.toggle("is-active", a.getAttribute("href") === route);
     });
 
-    // Auth area
+    // Auth area (with expandable user menu showing sections unlocked by role)
     const navAuth = document.getElementById("nav-auth");
     if (navAuth) {
       if (state.role === "visitor") {
@@ -4563,37 +5688,33 @@
       } else {
         const rm = ROLE_META[state.role];
         const activeUser = getActiveUser();
-        navAuth.innerHTML =
-          '<span class="user-chip"><span>' + escapeHtml(rm.shortLabel) + ':</span> <strong>' + escapeHtml(activeUser.name) + "</strong></span>" +
-          '<button type="button" class="btn btn--sm" id="logout-btn">Salir</button>';
-      }
-    }
-
-    // Private nav strip
-    const strip = document.getElementById("private-nav-strip");
-    const stripLinks = document.getElementById("private-nav-links");
-    if (strip && stripLinks) {
-      if (state.role === "visitor") {
-        strip.hidden = true;
-        stripLinks.innerHTML = "";
-      } else {
-        strip.hidden = false;
-        const links = [];
-        links.push('<span class="private-nav-strip__label">Sectores habilitados:</span>');
-        if (state.role === "usuario") {
-          links.push('<a href="#/cuenta" class="private-link private-link--usuario' + (route === "#/cuenta" ? " is-active" : "") + '">Mi cuenta</a>');
-          links.push('<a href="#/cuenta/consultas" class="private-link private-link--usuario' + (route === "#/cuenta/consultas" ? " is-active" : "") + '">Mis consultas</a>');
+        const menuItems = [];
+        menuItems.push('<div class="user-menu__label">Sectores habilitados</div>');
+        if (roleHasAccess("usuario")) {
+          menuItems.push('<a href="#/cuenta" class="user-menu__item' + (route === "#/cuenta" ? " is-active" : "") + '"><span>Mi cuenta</span></a>');
+          menuItems.push('<a href="#/cuenta/consultas" class="user-menu__item' + (route === "#/cuenta/consultas" ? " is-active" : "") + '"><span>Mis consultas</span></a>');
         }
         if (roleHasAccess("socio")) {
-          links.push('<a href="#/socios/comunicados" class="private-link private-link--socio' + (meta.nav === "socios" ? " is-active" : "") + '">Sector Socios y Alumnos</a>');
+          menuItems.push('<hr class="user-menu__divider">');
+          menuItems.push('<a href="#/socios/comunicados" class="user-menu__item' + (meta.nav === "socios" ? " is-active" : "") + '"><span>Sector Socios y Alumnos</span><span class="badge badge--socio">Socio</span></a>');
         }
         if (roleHasAccess("instructor")) {
-          links.push('<a href="#/instructor/novedades" class="private-link private-link--instructor' + (meta.nav === "instructor" ? " is-active" : "") + '">Panel de Instructor</a>');
+          menuItems.push('<a href="#/instructor/novedades" class="user-menu__item' + (meta.nav === "instructor" ? " is-active" : "") + '"><span>Panel de Instructor</span><span class="badge badge--instructor">Instructor</span></a>');
         }
         if (roleHasAccess("admin")) {
-          links.push('<a href="#/admin/usuarios" class="private-link private-link--admin' + (meta.nav === "admin" ? " is-active" : "") + '">Administraci&oacute;n</a>');
+          menuItems.push('<a href="#/admin/usuarios" class="user-menu__item' + (meta.nav === "admin" ? " is-active" : "") + '"><span>Administraci&oacute;n</span><span class="badge badge--admin">Admin</span></a>');
         }
-        stripLinks.innerHTML = links.join("");
+        navAuth.innerHTML =
+          '<div class="user-menu" id="user-menu">' +
+            '<button type="button" class="user-chip user-menu__trigger" id="user-menu-toggle" aria-expanded="false" aria-haspopup="menu" aria-controls="user-menu-dropdown">' +
+              '<span>' + escapeHtml(rm.shortLabel) + ':</span> <strong>' + escapeHtml(activeUser.name) + '</strong>' +
+              '<span class="caret" aria-hidden="true">&#9662;</span>' +
+            "</button>" +
+            '<div class="user-menu__dropdown" id="user-menu-dropdown" role="menu">' +
+              menuItems.join("") +
+            "</div>" +
+          "</div>" +
+          '<button type="button" class="btn btn--sm" id="logout-btn">Salir</button>';
       }
     }
 
@@ -4607,6 +5728,15 @@
       return;
     }
 
+    if (weatherMapCleanup) {
+      weatherMapCleanup();
+      weatherMapCleanup = null;
+    }
+    if (mapDragCleanup) {
+      mapDragCleanup();
+      mapDragCleanup = null;
+    }
+
     const route = getCurrentRoute();
     const app = document.getElementById("app");
     if (app) {
@@ -4615,6 +5745,8 @@
 
     if (route === "#/inicio") {
       mountAeroMap();
+    } else if (route === "#/clima") {
+      mountWeatherMap();
     }
 
     updateChrome();
@@ -4631,7 +5763,13 @@
     if (toggle) toggle.setAttribute("aria-expanded", "false");
     document.querySelectorAll(".nav-item--has-menu.is-open").forEach(function (li) {
       li.classList.remove("is-open");
+      const btn = li.querySelector(".nav-dropdown-toggle");
+      if (btn) btn.setAttribute("aria-expanded", "false");
     });
+    const userMenu = document.getElementById("user-menu");
+    const userToggle = document.getElementById("user-menu-toggle");
+    if (userMenu) userMenu.classList.remove("is-open");
+    if (userToggle) userToggle.setAttribute("aria-expanded", "false");
   }
 
   /* ------------------------------------------------------------------------
@@ -4672,6 +5810,30 @@
         showToast("Vista cambiada a " + ROLE_META[req].label + ".");
       }
       return;
+    }
+
+    // User menu dropdown toggle
+    const userToggle = e.target.closest("#user-menu-toggle");
+    if (userToggle) {
+      const userMenu = document.getElementById("user-menu");
+      if (userMenu) {
+        const isOpen = userMenu.classList.toggle("is-open");
+        userToggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        document.querySelectorAll(".nav-item--has-menu.is-open").forEach(function (li) {
+          li.classList.remove("is-open");
+          const btn = li.querySelector(".nav-dropdown-toggle");
+          if (btn) btn.setAttribute("aria-expanded", "false");
+        });
+      }
+      return;
+    }
+
+    // Close user menu when selecting an item inside it
+    if (e.target.closest(".user-menu__dropdown a")) {
+      const userMenu = document.getElementById("user-menu");
+      const umToggle = document.getElementById("user-menu-toggle");
+      if (userMenu) userMenu.classList.remove("is-open");
+      if (umToggle) umToggle.setAttribute("aria-expanded", "false");
     }
 
     // Logout
@@ -4725,6 +5887,48 @@
       return;
     }
 
+    // Request role upgrade (Usuario -> Alumno / Socio)
+    const reqRoleBtn = e.target.closest("[data-request-role]");
+    if (reqRoleBtn) {
+      if (!roleHasAccess("usuario")) {
+        showToast("Iniciá sesión para solicitar un cambio de rol.");
+        return;
+      }
+      const requested = reqRoleBtn.getAttribute("data-request-role") || "socio";
+      const rec = getActiveUserRecord();
+      if (rec) {
+        rec.requestedRole = requested;
+        showToast("Solicitud enviada: Administración podrá aprobar tu cambio a " + roleDisplayName(requested) + ".");
+        renderCurrentRoute(false);
+      } else {
+        showToast("No se encontró tu registro de usuario.");
+      }
+      return;
+    }
+
+    // Approve requested role upgrade (Admin)
+    const approveRoleBtn = e.target.closest("[data-approve-role-request]");
+    if (approveRoleBtn) {
+      if (!roleHasAccess("admin")) return;
+      const uid = parseInt(approveRoleBtn.getAttribute("data-approve-role-request"), 10);
+      const user = state.users.find(function (u) { return u.id === uid; });
+      if (user && user.requestedRole) {
+        if (isCurrentAdminUser(user)) {
+          showToast("No podés modificar ni suspender tu propia cuenta de Administrador.");
+          return;
+        }
+        const nextRole = user.requestedRole;
+        user.role = nextRole;
+        user.requestedRole = null;
+        if (state.loggedInUser && state.loggedInUser.id === user.id) {
+          state.loggedInUser = user;
+        }
+        showToast("Solicitud aprobada: " + user.name + " ahora tiene rol " + roleDisplayName(nextRole) + ".");
+        renderCurrentRoute(false);
+      }
+      return;
+    }
+
     // Admin user status actions
     const statusBtn = e.target.closest("[data-user-status-id]");
     if (statusBtn) {
@@ -4732,6 +5936,10 @@
       const next = statusBtn.getAttribute("data-next-status");
       const user = state.users.find(function (u) { return u.id === uid; });
       if (user) {
+        if (isCurrentAdminUser(user)) {
+          showToast("No podés modificar ni suspender tu propia cuenta de Administrador.");
+          return;
+        }
         user.status = next;
         showToast("Usuario " + user.name + " actualizado a estado: " + next);
         renderCurrentRoute(false);
@@ -4761,7 +5969,7 @@
     }
 
     if (e.target.closest("[data-news-next]")) {
-      const maxOffset = Math.max(0, state.news.length - 3);
+      const maxOffset = Math.max(0, state.news.length - getNewsPerView());
       state.newsOffset = Math.min(maxOffset, state.newsOffset + 1);
       renderCurrentRoute(false);
       return;
@@ -4773,7 +5981,7 @@
       if (!roleHasAccess("instructor")) return;
       const nid = parseInt(delNewsBtn.getAttribute("data-delete-news"), 10);
       state.news = state.news.filter(function (n) { return n.id !== nid; });
-      state.newsOffset = Math.min(state.newsOffset, Math.max(0, state.news.length - 3));
+      state.newsOffset = Math.min(state.newsOffset, Math.max(0, state.news.length - getNewsPerView()));
       showToast("Novedad quitada de la cartelera.");
       renderCurrentRoute(false);
       return;
@@ -4819,19 +6027,49 @@
       return;
     }
 
-    // Switch live locked Windy layer in place
+    // Switch native weather map layer in place
     const windyBtn = e.target.closest("[data-windy-layer]");
     if (windyBtn) {
       const layerKey = windyBtn.getAttribute("data-windy-layer");
       const layer = getWindyLayer(layerKey);
       state.weather.windyLayer = layer.key;
-      const iframe = document.getElementById("windy-embed-iframe");
-      if (iframe) iframe.setAttribute("src", buildWindyEmbedUrl(layer));
-      const hudLabel = document.getElementById("windy-hud-layer");
-      if (hudLabel) hudLabel.textContent = "Capa activa: " + layer.label;
+      const extLink = document.getElementById("windy-external-link");
+      if (extLink) extLink.setAttribute("href", buildWindyExternalUrl(layer));
       document.querySelectorAll("[data-windy-layer]").forEach(function (btn) {
         btn.classList.toggle("btn--primary", btn.getAttribute("data-windy-layer") === layer.key);
       });
+      mountWeatherMap();
+      return;
+    }
+
+    // Play/pause 24h weather forecast playback on map
+    if (e.target.closest("[data-weather-map-play]")) {
+      state.weather.mapPlaying = !state.weather.mapPlaying;
+      if (weatherMapCleanup && typeof weatherMapCleanup.syncHour === "function") {
+        weatherMapCleanup.syncHour();
+      } else {
+        mountWeatherMap();
+      }
+      return;
+    }
+
+    // Metrics tab switcher (Resumen / Hosting y APIs)
+    const mTabBtn = e.target.closest("[data-metrics-tab]");
+    if (mTabBtn) {
+      const nextTab = mTabBtn.getAttribute("data-metrics-tab");
+      state.metricsTab = nextTab === "infra" ? "infra" : "overview";
+      renderCurrentRoute(false);
+      return;
+    }
+
+    // Metrics period switcher (7d / 30d / 90d)
+    const periodBtn = e.target.closest("[data-metrics-period]");
+    if (periodBtn) {
+      const nextPeriod = periodBtn.getAttribute("data-metrics-period");
+      if (state.metrics.periods && state.metrics.periods[nextPeriod]) {
+        state.metricsPeriod = nextPeriod;
+        renderCurrentRoute(false);
+      }
       return;
     }
 
@@ -4876,16 +6114,24 @@
       return;
     }
 
-    // Toggle inquiry status
-    const iqBtn = e.target.closest("[data-toggle-inquiry]");
-    if (iqBtn) {
-      const iqId = parseInt(iqBtn.getAttribute("data-toggle-inquiry"), 10);
-      const iq = state.inquiries.find(function (item) { return item.id === iqId; });
-      if (iq) {
-        iq.status = iq.status === "Respondida" ? "Pendiente" : "Respondida";
-        showToast("Consulta marcada como: " + iq.status);
-        renderCurrentRoute(false);
+    // Admin user role editor actions
+    const editRoleBtn = e.target.closest("[data-edit-user-role]");
+    if (editRoleBtn) {
+      if (!roleHasAccess("admin")) return;
+      const uid = parseInt(editRoleBtn.getAttribute("data-edit-user-role"), 10);
+      const targetUser = state.users.find(function (u) { return u.id === uid; });
+      if (isCurrentAdminUser(targetUser)) {
+        showToast("No podés modificar ni suspender tu propia cuenta de Administrador.");
+        return;
       }
+      state.editingRoleUserId = uid;
+      renderCurrentRoute(false);
+      return;
+    }
+
+    if (e.target.closest("#close-role-editor") || e.target.closest("#close-role-editor-cancel")) {
+      state.editingRoleUserId = null;
+      renderCurrentRoute(false);
       return;
     }
 
@@ -4898,21 +6144,30 @@
       return;
     }
 
-    if (e.target.closest("#close-reply-editor")) {
+    if (e.target.closest("#close-reply-editor") || e.target.closest("#close-reply-editor-cancel")) {
       state.activeReplyInquiryId = null;
       renderCurrentRoute(false);
       return;
     }
 
-    const toggleUserIqBtn = e.target.closest("[data-toggle-user-inquiry]");
-    if (toggleUserIqBtn) {
-      if (!roleHasAccess("admin")) return;
-      const iqId = parseInt(toggleUserIqBtn.getAttribute("data-toggle-user-inquiry"), 10);
-      const iq = state.userInquiries.find(function (item) { return item.id === iqId; });
-      if (iq) {
-        iq.status = iq.status === "Respondida" ? "Pendiente" : "Respondida";
-        showToast("Consulta de usuario marcada como: " + iq.status);
-        renderCurrentRoute(false);
+    // Manual upload dropzone: clear button or open file picker
+    if (e.target.closest("#manual-file-clear")) {
+      e.preventDefault();
+      e.stopPropagation();
+      state.pendingManualFile = null;
+      const fileInput = document.getElementById("mn-file");
+      if (fileInput) fileInput.value = "";
+      const dropzoneBody = document.getElementById("manual-dropzone-body");
+      if (dropzoneBody) dropzoneBody.innerHTML = renderManualDropzoneBody();
+      const sizeInput = document.getElementById("mn-size");
+      if (sizeInput) sizeInput.value = "";
+      return;
+    }
+
+    if (e.target.closest("#manual-dropzone")) {
+      const fileInput = document.getElementById("mn-file");
+      if (fileInput && e.target !== fileInput) {
+        fileInput.click();
       }
       return;
     }
@@ -4921,11 +6176,72 @@
     if (!e.target.closest(".nav-item--has-menu")) {
       document.querySelectorAll(".nav-item--has-menu.is-open").forEach(function (li) {
         li.classList.remove("is-open");
+        const btn = li.querySelector(".nav-dropdown-toggle");
+        if (btn) btn.setAttribute("aria-expanded", "false");
+      });
+    }
+
+    // Close user menu if clicking outside
+    if (!e.target.closest("#user-menu")) {
+      const userMenu = document.getElementById("user-menu");
+      const umToggle = document.getElementById("user-menu-toggle");
+      if (userMenu) userMenu.classList.remove("is-open");
+      if (umToggle) umToggle.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if ((e.key === "Enter" || e.key === " ") && e.target && e.target.id === "manual-dropzone") {
+      e.preventDefault();
+      const fileInput = document.getElementById("mn-file");
+      if (fileInput) fileInput.click();
+      return;
+    }
+    if (e.key === "Escape") {
+      const userMenu = document.getElementById("user-menu");
+      const umToggle = document.getElementById("user-menu-toggle");
+      if (userMenu) userMenu.classList.remove("is-open");
+      if (umToggle) umToggle.setAttribute("aria-expanded", "false");
+      document.querySelectorAll(".nav-item--has-menu.is-open").forEach(function (li) {
+        li.classList.remove("is-open");
+        const btn = li.querySelector(".nav-dropdown-toggle");
+        if (btn) btn.setAttribute("aria-expanded", "false");
       });
     }
   });
 
+  ["dragenter", "dragover", "dragleave", "drop"].forEach(function (evtName) {
+    document.addEventListener(evtName, function (e) {
+      const dz = e.target && e.target.closest ? e.target.closest("#manual-dropzone") : null;
+      if (!dz) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (evtName === "dragenter" || evtName === "dragover") {
+        dz.classList.add("is-dragover");
+      } else if (evtName === "dragleave") {
+        if (!dz.contains(e.relatedTarget)) {
+          dz.classList.remove("is-dragover");
+        }
+      } else if (evtName === "drop") {
+        dz.classList.remove("is-dragover");
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (files && files.length > 0) {
+          applyManualFile(files[0]);
+        }
+      }
+    });
+  });
+
   document.addEventListener("change", function (e) {
+    // Manual file picker
+    if (e.target.id === "mn-file") {
+      const files = e.target.files;
+      if (files && files.length > 0) {
+        applyManualFile(files[0]);
+      }
+      return;
+    }
+
     // Auto switch checkbox on sitemap page
     if (e.target.id === "auto-switch-map") {
       state.autoSwitchFromMap = e.target.checked;
@@ -4957,24 +6273,20 @@
       renderCurrentRoute(false);
       return;
     }
-
-    // Inline user role selector
-    const roleSelect = e.target.closest("[data-user-role-id]");
-    if (roleSelect) {
-      const uid = parseInt(roleSelect.getAttribute("data-user-role-id"), 10);
-      const user = state.users.find(function (u) { return u.id === uid; });
-      if (user) {
-        user.role = roleSelect.value;
-        if (state.loggedInUser && state.loggedInUser.id === user.id) {
-          state.loggedInUser = user;
-        }
-        showToast("Rol de " + user.name + " cambiado a: " + roleDisplayName(user.role));
-        renderCurrentRoute(false);
-      }
-    }
   });
 
   document.addEventListener("input", function (e) {
+    if (e.target.id === "weather-map-hour") {
+      state.weather.mapPlaying = false;
+      state.weather.mapHourIdx = Number(e.target.value) || 0;
+      if (weatherMapCleanup && typeof weatherMapCleanup.syncHour === "function") {
+        weatherMapCleanup.syncHour();
+      } else {
+        mountWeatherMap();
+      }
+      return;
+    }
+
     if (e.target.id === "manual-search") {
       state.manualFilter.query = e.target.value;
       renderCurrentRoute(false);
@@ -5014,37 +6326,34 @@
     // Contact form
     if (form.id === "contact-form") {
       e.preventDefault();
+      if (!roleHasAccess("usuario")) {
+        showToast("Iniciá sesión para enviar una consulta.");
+        return;
+      }
       const fd = new FormData(form);
-      const name = String(fd.get("name") || "").trim();
-      const contact = String(fd.get("contact") || "").trim();
+      const active = getActiveUser();
       const subject = String(fd.get("subject") || "").trim();
       const message = String(fd.get("message") || "").trim();
-      state.inquiries.unshift({
+      state.userInquiries.unshift({
         id: Date.now(),
         date: formatNow(),
-        name: name,
-        contact: contact,
+        userName: active.name,
+        userEmail: active.email,
+        userRole: state.role,
         subject: subject,
         message: message,
-        status: "Pendiente"
+        status: "Pendiente",
+        reply: "",
+        repliedAt: ""
       });
-      if (state.role !== "visitor") {
-        const active = getActiveUser();
-        state.userInquiries.unshift({
-          id: Date.now() + 1,
-          date: formatNow(),
-          userName: active.name,
-          userEmail: active.email,
-          userRole: state.role,
-          subject: subject,
-          message: message,
-          status: "Pendiente",
-          reply: "",
-          repliedAt: ""
-        });
+      if (state.role === "usuario" && subject === "Solicitud de rol Alumno / Socio") {
+        const rec = getActiveUserRecord();
+        if (rec && !rec.requestedRole) {
+          rec.requestedRole = "socio";
+        }
       }
-      form.reset();
-      showToast("Consulta enviada. Te responderemos a la brevedad.");
+      showToast("Consulta enviada. Podés seguir la respuesta en Mis consultas.");
+      renderCurrentRoute(false);
       return;
     }
 
@@ -5057,24 +6366,35 @@
       }
       const fd = new FormData(form);
       const active = getActiveUser();
+      const subject = String(fd.get("subject") || "Otra consulta").trim();
       state.userInquiries.unshift({
         id: Date.now(),
         date: formatNow(),
         userName: active.name,
         userEmail: active.email,
         userRole: state.role,
-        subject: String(fd.get("subject") || "Otra consulta").trim(),
+        subject: subject,
         message: String(fd.get("message") || "").trim(),
         status: "Pendiente",
         reply: "",
         repliedAt: ""
       });
-      showToast("Consulta enviada a Administración.");
+      if (state.role === "usuario" && subject === "Solicitud de rol Alumno / Socio") {
+        const rec = getActiveUserRecord();
+        if (rec && !rec.requestedRole) {
+          rec.requestedRole = "socio";
+        }
+      }
+      showToast(
+        state.role === "usuario" && subject === "Solicitud de rol Alumno / Socio"
+          ? "Consulta y solicitud de rol Alumno / Socio enviadas a Administración."
+          : "Consulta enviada a Administración."
+      );
       renderCurrentRoute(false);
       return;
     }
 
-    // Admin reply to user inquiry (#/admin/consultas-usuarios)
+    // Admin reply to inquiry (#/admin/consultas)
     if (form.id === "reply-user-inquiry-form") {
       e.preventDefault();
       if (!roleHasAccess("admin")) return;
@@ -5151,7 +6471,9 @@
         id: Date.now(),
         name: name,
         email: email,
+        phone: String(fd.get("phone") || "").trim(),
         role: "usuario",
+        requestedRole: null,
         status: "Activo",
         joined: formatNow().split(" ")[0]
       };
@@ -5230,31 +6552,46 @@
     if (form.id === "manual-form") {
       e.preventDefault();
       const fd = new FormData(form);
+      const pf = state.pendingManualFile;
       state.manuals.unshift({
         id: Date.now(),
         title: String(fd.get("title") || "").trim(),
         category: String(fd.get("category") || "PDF / Manual"),
         updated: formatNow().split(" ")[0],
-        size: String(fd.get("size") || "1.0 MB").trim() || "1.0 MB"
+        size: String(fd.get("size") || (pf ? pf.sizeLabel : "1.0 MB")).trim() || (pf ? pf.sizeLabel : "1.0 MB"),
+        fileName: pf ? pf.name : "",
+        fileUrl: pf ? pf.url : ""
       });
-      form.reset();
+      state.pendingManualFile = null;
       showToast("Material agregado en Sector Socios → Manuales e instructivos.");
+      renderCurrentRoute(false);
       return;
     }
 
-    // Admin new user form
-    if (form.id === "new-user-form") {
+    // Admin modify user role form
+    if (form.id === "edit-user-role-form") {
       e.preventDefault();
+      if (!roleHasAccess("admin")) return;
       const fd = new FormData(form);
-      state.users.unshift({
-        id: Date.now(),
-        name: String(fd.get("name") || "").trim(),
-        email: String(fd.get("email") || "").trim(),
-        role: String(fd.get("role") || "socio"),
-        status: "Activo",
-        joined: formatNow().split(" ")[0]
-      });
-      showToast("Usuario dado de alta.");
+      const newRole = String(fd.get("role") || "usuario");
+      const user = state.users.find(function (u) { return u.id === state.editingRoleUserId; });
+      if (user) {
+        if (isCurrentAdminUser(user)) {
+          showToast("No podés modificar ni suspender tu propia cuenta de Administrador.");
+          state.editingRoleUserId = null;
+          renderCurrentRoute(false);
+          return;
+        }
+        user.role = newRole;
+        if (user.requestedRole && user.role === user.requestedRole) {
+          user.requestedRole = null;
+        }
+        if (state.loggedInUser && state.loggedInUser.id === user.id) {
+          state.loggedInUser = user;
+        }
+        showToast("Rol de " + user.name + " actualizado a: " + roleDisplayName(user.role) + ".");
+      }
+      state.editingRoleUserId = null;
       renderCurrentRoute(false);
       return;
     }
@@ -5397,10 +6734,13 @@
 
   let mapResizeTimer = null;
   window.addEventListener("resize", function () {
-    if (getCurrentRoute() !== "#/inicio") return;
+    const r = getCurrentRoute();
+    if (r !== "#/inicio" && r !== "#/clima") return;
     if (mapResizeTimer !== null) window.clearTimeout(mapResizeTimer);
     mapResizeTimer = window.setTimeout(function () {
-      mountAeroMap();
+      const cur = getCurrentRoute();
+      if (cur === "#/inicio") mountAeroMap();
+      else if (cur === "#/clima") mountWeatherMap();
     }, 150);
   });
 
@@ -5416,6 +6756,19 @@
       }
     }, 60 * 1000);
   }
+
+  // Keep noticeboard card count synced with viewport breakpoint
+  let lastNewsPerView = getNewsPerView();
+  window.addEventListener("resize", function () {
+    const nextPerView = getNewsPerView();
+    if (nextPerView !== lastNewsPerView) {
+      lastNewsPerView = nextPerView;
+      const currentRoute = getCurrentRoute();
+      if (currentRoute === "#/inicio" || currentRoute === "#/clima") {
+        renderCurrentRoute(false);
+      }
+    }
+  });
 
   // Initial render
   if (!window.location.hash) {
